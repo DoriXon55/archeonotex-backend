@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
 import jakarta.validation.constraints.Email
 import java.time.LocalDateTime
@@ -20,6 +21,7 @@ class User (
     var id: UUID? = null,
 
     @Column(nullable = false, unique = true)
+    @Email
     var email: String,
 
     @Column(name = "password_hash")
@@ -43,8 +45,12 @@ class User (
     var createdAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "updated_at", nullable = false)
-    var updatedAt: LocalDateTime = LocalDateTime.now(),
-
-    )
-enum class AuthProvider { LOCAL, GOOGLE, APPLE }
+    var updatedAt: LocalDateTime = LocalDateTime.now()
+) {
+    @PreUpdate
+    fun onUpdate(){
+        updatedAt = LocalDateTime.now()
+    }
+}
+enum class AuthProvider { LOCAL, GOOGLE }
 enum class SubscriptionType { FREE, PRO }
