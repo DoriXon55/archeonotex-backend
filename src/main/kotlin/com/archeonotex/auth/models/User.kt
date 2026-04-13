@@ -1,4 +1,4 @@
-package com.archeonotex.auth
+package com.archeonotex.auth.models
 
 import com.archeonotex.common.enums.AuthProvider
 import com.archeonotex.common.enums.SubscriptionType

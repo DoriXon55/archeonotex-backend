@@ -1,6 +1,6 @@
 package com.archeonotex.report.templates
 
-import com.archeonotex.auth.User
+import com.archeonotex.auth.models.User
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType

@@ -1,6 +1,6 @@
 package com.archeonotex.find
 
-import com.archeonotex.auth.User
+import com.archeonotex.auth.models.User
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.note.Note
 import com.archeonotex.project.Project

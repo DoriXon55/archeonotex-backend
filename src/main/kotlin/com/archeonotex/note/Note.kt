@@ -1,6 +1,6 @@
 package com.archeonotex.note
 
-import com.archeonotex.auth.User
+import com.archeonotex.auth.models.User
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.project.Project
 import jakarta.persistence.Column

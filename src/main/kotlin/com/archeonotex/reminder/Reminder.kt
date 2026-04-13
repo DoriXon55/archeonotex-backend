@@ -1,6 +1,6 @@
 package com.archeonotex.reminder
 
-import com.archeonotex.auth.User
+import com.archeonotex.auth.models.User
 import com.archeonotex.common.enums.ReminderType
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.project.Project

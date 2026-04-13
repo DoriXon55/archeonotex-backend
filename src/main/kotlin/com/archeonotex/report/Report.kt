@@ -1,6 +1,6 @@
 package com.archeonotex.report
 
-import com.archeonotex.auth.User
+import com.archeonotex.auth.models.User
 import com.archeonotex.common.enums.ReportStatus
 import com.archeonotex.project.Project
 import com.archeonotex.report.templates.ReportTemplates
@@ -16,7 +16,6 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 

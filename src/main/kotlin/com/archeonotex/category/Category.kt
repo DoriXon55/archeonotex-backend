@@ -1,6 +1,6 @@
 package com.archeonotex.category
 
-import com.archeonotex.auth.User
+import com.archeonotex.auth.models.User
 import com.archeonotex.project.Project
 import jakarta.persistence.*
 import java.time.LocalDateTime
