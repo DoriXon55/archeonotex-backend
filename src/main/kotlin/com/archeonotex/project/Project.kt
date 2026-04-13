@@ -1,0 +1,78 @@
+package com.archeonotex.project
+
+import com.archeonotex.auth.User
+import com.archeonotex.common.enums.SyncStatus
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.PreUpdate
+import jakarta.persistence.Table
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.util.UUID
+
+@Entity
+@Table(name = "projects")
+class Project (
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id : UUID? = null,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn("user_id", nullable = false)
+    var user: User,
+
+    @Column(name = "name", nullable = false, length = 255)
+    var name: String,
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    var description: String?,
+
+    @Column(name = "azp_number", length = 50)
+    var azpNumber: String?,
+
+    @Column(name = "permit_number", length = 100)
+    var permitNumber: String?,
+
+    @Column(name = "permit_issued_at")
+    var permitIssuedAt: LocalDate?,
+
+    @Column(name = "permit_expires_at")
+    var permitExpiresAt: LocalDate?,
+
+    @Column(name = "latitude", precision = 10, scale = 8)
+    var latitude: BigDecimal?,
+
+    @Column(name = "longitude", precision = 11, scale = 8)
+    var longitude: BigDecimal?,
+
+    @Column(name = "location_name", length = 255)
+    var locationName: String?,
+
+    @Column(name = "is_archived")
+    var isArchived: Boolean = false,
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sync_status", length = 10)
+    var syncStatus: SyncStatus = SyncStatus.SYNCED,
+
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    var createdAt: LocalDateTime = LocalDateTime.now(),
+
+    @Column(name = "updated_at", nullable = false)
+    var updatedAt: LocalDateTime = LocalDateTime.now()
+) {
+    @PreUpdate
+    fun preUpdate() {
+        updatedAt = LocalDateTime.now()
+    }
+}
