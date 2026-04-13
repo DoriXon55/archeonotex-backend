@@ -1,5 +1,7 @@
 package com.archeonotex.auth
 
+import com.archeonotex.common.enums.AuthProvider
+import com.archeonotex.common.enums.SubscriptionType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -20,21 +22,21 @@ class User (
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 255)
     @Email
     var email: String,
 
-    @Column(name = "password_hash")
+    @Column(name = "password_hash", length = 255)
     var passwordHash: String? = null,
 
-    @Column(name = "full_name", nullable = false)
+    @Column(name = "full_name", nullable = false, length = 255)
     var fullName: String,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     var provider: AuthProvider = AuthProvider.LOCAL,
 
-    @Column(name = "provider_id")
+    @Column(name = "provider_id", length = 255)
     var providerId: String? = null,
 
     @Enumerated(EnumType.STRING)
@@ -52,5 +54,3 @@ class User (
         updatedAt = LocalDateTime.now()
     }
 }
-enum class AuthProvider { LOCAL, GOOGLE }
-enum class SubscriptionType { FREE, PRO }
