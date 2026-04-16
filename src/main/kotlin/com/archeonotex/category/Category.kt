@@ -3,15 +3,18 @@ package com.archeonotex.category
 import com.archeonotex.auth.models.User
 import com.archeonotex.project.Project
 import jakarta.persistence.*
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.LocalDateTime
 import java.util.UUID
 
 @Entity
 @Table(name = "categories")
+@EntityListeners(AuditingEntityListener::class)
 class Category(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    var id: UUID? = null,
+    val id: UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -30,6 +33,7 @@ class Category(
     @Column(length = 50)
     var icon: String? = null,
 
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
-    var createdAt: LocalDateTime = LocalDateTime.now()
+    val createdAt: LocalDateTime = LocalDateTime.now()
 )

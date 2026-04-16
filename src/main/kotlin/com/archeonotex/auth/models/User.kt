@@ -4,6 +4,7 @@ import com.archeonotex.common.enums.AuthProvider
 import com.archeonotex.common.enums.SubscriptionType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EntityListeners
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
@@ -12,15 +13,19 @@ import jakarta.persistence.Id
 import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
 import jakarta.validation.constraints.Email
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.LocalDateTime
 import java.util.UUID
 
 @Entity
 @Table(name = "users")
+@EntityListeners(AuditingEntityListener::class)
 class User (
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    var id: UUID? = null,
+    val id: UUID? = null,
 
     @Column(nullable = false, unique = true, length = 255)
     @Email
@@ -43,14 +48,11 @@ class User (
     @Column(nullable = false, length = 10)
     var subscription: SubscriptionType = SubscriptionType.FREE,
 
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
-    var createdAt: LocalDateTime = LocalDateTime.now(),
+    val createdAt: LocalDateTime = LocalDateTime.now(),
 
+    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     var updatedAt: LocalDateTime = LocalDateTime.now()
-) {
-    @PreUpdate
-    fun onUpdate(){
-        updatedAt = LocalDateTime.now()
-    }
-}
+)

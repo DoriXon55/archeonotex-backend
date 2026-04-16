@@ -5,16 +5,20 @@ import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.note.Note
 import com.archeonotex.project.Project
 import jakarta.persistence.*
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.UUID
 
 @Entity
 @Table(name = "finds")
+@EntityListeners(AuditingEntityListener::class)
 class Find(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    var id: UUID? = null,
+    val id: UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "note_id", nullable = true)
@@ -67,9 +71,11 @@ class Find(
     @Column(name = "recorded_at", nullable = false)
     var recordedAt: LocalDateTime,
 
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
-    var createdAt: LocalDateTime = LocalDateTime.now(),
+    val createdAt: LocalDateTime = LocalDateTime.now(),
 
+    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     var updatedAt: LocalDateTime = LocalDateTime.now(),
 
@@ -77,9 +83,4 @@ class Find(
     @Column(name = "sync_status", nullable = false, length = 10)
     var syncStatus: SyncStatus = SyncStatus.SYNCED
 
-) {
-    @PreUpdate
-    fun preUpdate() {
-        updatedAt = LocalDateTime.now()
-    }
-}
+)

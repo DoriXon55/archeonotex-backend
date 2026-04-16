@@ -9,7 +9,7 @@ import java.util.UUID
 @Table(name = "note_categories")
 class NoteCategory(
     @EmbeddedId
-    var id: NoteCategoryId,
+    val id: NoteCategoryId,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("noteId")
@@ -25,8 +25,8 @@ class NoteCategory(
 @Embeddable
 data class NoteCategoryId(
     @Column(name = "note_id")
-    var noteId: UUID,
+    val noteId: UUID,
 
     @Column(name = "category_id")
-    var categoryId: UUID
+    val categoryId: UUID
 ) : Serializable

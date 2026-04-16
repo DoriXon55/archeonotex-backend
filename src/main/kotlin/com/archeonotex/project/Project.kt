@@ -24,7 +24,7 @@ import java.util.UUID
 class Project (
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    var id : UUID? = null,
+    val id : UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn("user_id", nullable = false)
