@@ -1,6 +1,6 @@
 package com.archeonotex.category
 
-import com.archeonotex.auth.models.User
+import com.archeonotex.user.models.User
 import com.archeonotex.project.Project
 import jakarta.persistence.*
 import org.springframework.data.annotation.CreatedDate

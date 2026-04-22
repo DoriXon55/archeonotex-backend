@@ -1,5 +1,6 @@
 package com.archeonotex.auth.models
 
+import com.archeonotex.user.models.User
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners

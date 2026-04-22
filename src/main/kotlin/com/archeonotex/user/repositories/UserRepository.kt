@@ -1,6 +1,6 @@
-package com.archeonotex.auth.repositories
+package com.archeonotex.user.repositories
 
-import com.archeonotex.auth.models.User
+import com.archeonotex.user.models.User
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -8,7 +8,7 @@ import java.util.Optional
 import java.util.UUID
 
 interface UserRepository : JpaRepository<User, UUID> {
-    fun findByEmail(email: String): Optional<User>
+    fun findByEmail(email: String): User?
     fun findByUsername(username: String): Optional<User>
 
 

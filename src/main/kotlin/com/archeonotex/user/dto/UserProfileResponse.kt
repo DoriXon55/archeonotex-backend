@@ -1,4 +1,4 @@
-package com.archeonotex.auth.dto
+package com.archeonotex.user.dto
 
 import com.archeonotex.common.enums.SubscriptionType
 import java.time.LocalDateTime

@@ -1,6 +1,6 @@
 package com.archeonotex.reminder
 
-import com.archeonotex.auth.models.User
+import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.ReminderType
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.project.Project
@@ -15,10 +15,8 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
-import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
 import org.springframework.data.annotation.CreatedDate
-import org.springframework.data.annotation.LastModifiedBy
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.LocalDate

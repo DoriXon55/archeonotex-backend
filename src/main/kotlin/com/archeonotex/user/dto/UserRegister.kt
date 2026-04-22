@@ -1,6 +1,4 @@
-package com.archeonotex.auth.dto
-
-import com.archeonotex.common.enums.AuthProvider
+package com.archeonotex.user.dto
 
 data class UserRegister(
     val email: String,

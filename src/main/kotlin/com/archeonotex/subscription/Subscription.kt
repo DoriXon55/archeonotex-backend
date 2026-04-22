@@ -1,6 +1,6 @@
 package com.archeonotex.subscription
 
-import com.archeonotex.auth.models.User
+import com.archeonotex.user.models.User
 import jakarta.persistence.*
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
