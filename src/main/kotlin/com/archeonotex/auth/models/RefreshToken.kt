@@ -40,4 +40,6 @@ class RefreshToken(
 
     @Column(name = "revoked_at")
     var revokedAt: LocalDateTime? = null
-)
+) {
+    fun isValid(): Boolean = revokedAt == null && expiresAt.isAfter(LocalDateTime.now())
+}

@@ -15,7 +15,7 @@ CREATE TABLE notes
     created_at     TIMESTAMP      NOT NULL DEFAULT NOW(),
     updated_at     TIMESTAMP      NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT chk_notes_recorder_at_not_future
+    CONSTRAINT chk_notes_recorded_at_not_future
         CHECK ( recorded_at <= NOW() ),
 
             CONSTRAINT chk_sync_status
