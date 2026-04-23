@@ -55,7 +55,6 @@ class AuthResolver (
         )
     }
 
-
     /**
      * Registers new user in system
      *
@@ -70,7 +69,6 @@ class AuthResolver (
             throw GraphQLException("User already exists")
         }
 
-
         val user = User(
             email = input.email,
             passwordHash = passwordEncoder.encode(input.password ?: throw GraphQLException("Passwords is required")),
@@ -82,6 +80,24 @@ class AuthResolver (
             user = user,
             refreshToken = refreshTokenService.createRefreshToken(user),
             accessToken = jwtService.generateToken(user)
+        )
+    }
+
+    /**
+     * Issues a new access token using a valid refresh token.
+     * The old refresh token is revoked and a new one is returned (rotation).
+     *
+     * @param token raw refresh token sent by the client
+     * @return [AuthPayload] with new access token and rotated refresh token
+     * @throws GraphQLException if refresh token is invalid or expired
+     */
+    @MutationMapping
+    fun refreshToken(@Argument token: String): AuthPayload {
+        val (user, newRefreshToken) = refreshTokenService.rotateRefreshToken(token)
+        return AuthPayload(
+            user = user,
+            accessToken = jwtService.generateToken(user),
+            refreshToken = newRefreshToken
         )
     }
 

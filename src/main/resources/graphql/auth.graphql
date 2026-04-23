@@ -8,5 +8,6 @@ type Mutation {
     login(email: String!, password: String!) : AuthPayload!
     register(input: CreateUserInput!) : AuthPayload!
     refreshToken(token: String!) : AuthPayload!
+    loginWithGoogle(idToken: String!) : AuthPayload!
     logout: Boolean!
 }

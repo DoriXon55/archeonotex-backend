@@ -12,6 +12,15 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 
+
+/**
+ * Service responsible for managing refresh tokens.
+ * Refresh tokens are stored as SHA-256 hashes for security —
+ * only the raw token is returned to the client.
+ *
+ * @property refreshTokenRepository for persisting tokens
+ * @property userRepository for loading user data during rotation
+ */
 @Service
 class RefreshTokenService(
     private val refreshTokenRepository: RefreshTokenRepository,
@@ -21,6 +30,14 @@ class RefreshTokenService(
     @Value("\${jwt.refresh-expiration-days:30}")
     private var refreshExpirationDays: Long = 30
 
+
+    /**
+     * Creates and persists a new refresh token for the given user.
+     * Only the SHA-256 hash is stored in the database.
+     *
+     * @param user the user to generate the token for
+     * @return raw (unhashed) refresh token to be sent to the client
+     */
     fun createRefreshToken(user: User): String
     {
         val rawToken = UUID.randomUUID().toString() + UUID.randomUUID().toString()
@@ -35,6 +52,14 @@ class RefreshTokenService(
         return rawToken
     }
 
+    /**
+     * Validates and rotates a refresh token.
+     * The old token is revoked and a new one is issued (one-time use).
+     *
+     * @param rawToken the raw refresh token sent by the client
+     * @return pair of the token's owner [User] and new raw refresh token
+     * @throws GraphQLException if token is invalid or expired
+     */
     fun rotateRefreshToken(rawToken: String): Pair<User, String>
     {
         val tokenHash = hashToken(rawToken)
@@ -51,9 +76,12 @@ class RefreshTokenService(
 
     }
 
-
-
-
+    /**
+     * Revokes all active refresh tokens for the given user.
+     * Used during logout or password change.
+     *
+     * @param user the user whose tokens should be revoked
+     */
     fun revokeAllUserTokens(user: User)
     {
         refreshTokenRepository.revokeAllByUserId(user.id!!)

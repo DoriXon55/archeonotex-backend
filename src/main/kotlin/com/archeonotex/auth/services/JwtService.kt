@@ -1,10 +1,14 @@
 package com.archeonotex.auth.services
 
 import com.archeonotex.user.models.User
+import io.jsonwebtoken.Jwts
+import io.jsonwebtoken.security.Keys
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
+import java.util.Date
 import javax.crypto.SecretKey
+
+
 
 
 /**
@@ -26,9 +30,13 @@ class JwtService (
      * @param user the authenticated user
      * @return signed JWT string
      */
-    fun generateToken(user: User): String {
-        // TODO
-    }
+    fun generateToken(user: User): String = Jwts.builder()
+        .subject(user.email)
+        .claim("userId", user.id.toString())
+        .issuedAt(Date())
+        .expiration(Date(System.currentTimeMillis() + expiration * 1000))
+        .signWith(getSigningKey())
+        .compact()
 
 
     /**
@@ -37,9 +45,7 @@ class JwtService (
      * @param token raw JWT string
      * @return email stored in the token subject
      */
-    fun extractEmail(token: String): String {
-        // TODO
-    }
+    fun extractEmail(token: String): String = getClaims(token).subject
 
     /**
      * Checks whether the token is structurally valid and not expired
@@ -50,14 +56,10 @@ class JwtService (
     fun isValid(token: String): Boolean = runCatching { getClaims(token) }.isSuccess
 
 
-    private fun getClaims(token: String){
-        // TODO
-    }
+    private fun getClaims(token: String) = Jwts.parser().verifyWith(getSigningKey())
+        .build().parseSignedClaims(token).payload
 
-    private fun getSigningKey(): SecretKey{
-        // TODO
-        Keys.hmacShaKeyFor(secret.toByteArray())
-    }
+    private fun getSigningKey(): SecretKey = Keys.hmacShaKeyFor(secret.toByteArray())
 
 
 }

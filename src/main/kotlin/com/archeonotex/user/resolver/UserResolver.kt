@@ -1,5 +1,6 @@
 package com.archeonotex.user.resolver
 
+import com.archeonotex.auth.config.UserPrincipal
 import com.archeonotex.common.enums.AuthProvider
 import com.archeonotex.user.dto.CreateUserInput
 import com.archeonotex.user.dto.UpdateUserInput
@@ -24,7 +25,10 @@ class UserResolver(private val userRepository: UserRepository,
     // If user want to check his profile information
     @QueryMapping
     @PreAuthorize("isAuthenticated()")
-    fun me(authentication: Authentication): User? = userRepository.findByEmail(authentication.name)
+    fun me(authentication: Authentication): User {
+        val principal = authentication.principal as UserPrincipal
+        return principal.getUser()
+    }
     // ---------------------------------------------------------------------------------------------------------------
 
     // MUTATIONS MAPPING -----------------------------------------------------------------------------------------------
