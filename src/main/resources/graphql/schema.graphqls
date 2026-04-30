@@ -1,20 +1,5 @@
-type Query{
+type Query
+type Mutation
 
-}
-
-type Mutation{
-    login(input: UserLogin!)
-    register(input: UserRegister!) 
-}
-
-
-type UserLogin {
-    email: String!
-    password: String!
-}
-
-type UserRegister{
-    email: String!
-    password: String!
-    fullName: String!
-}
+scalar UUID
+scalar DateTime

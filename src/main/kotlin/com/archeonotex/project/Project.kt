@@ -14,6 +14,8 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.LastModifiedDate
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -27,7 +29,7 @@ class Project (
     val id : UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn("user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     var user: User,
 
     @Column(name = "name", nullable = false, length = 255)
@@ -65,14 +67,11 @@ class Project (
     var syncStatus: SyncStatus = SyncStatus.SYNCED,
 
 
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: LocalDateTime = LocalDateTime.now(),
 
+    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     var updatedAt: LocalDateTime = LocalDateTime.now()
-) {
-    @PreUpdate
-    fun preUpdate() {
-        updatedAt = LocalDateTime.now()
-    }
-}
+)

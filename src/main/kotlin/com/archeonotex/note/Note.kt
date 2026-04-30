@@ -1,5 +1,6 @@
 package com.archeonotex.note
 
+import com.archeonotex.category.Category
 import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.project.Project
@@ -16,6 +17,7 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -38,6 +40,11 @@ class Note (
     @JoinColumn(name = "user_id", nullable = false)
     var user: User,
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
+    var category: Category? = null,
+
+
     @Column(name = "title", nullable = false, length = 255)
     var title: String,
 
@@ -47,11 +54,14 @@ class Note (
     @Column(name = "latitude", precision = 10, scale = 8)
     var latitude: BigDecimal?,
 
+    @Column(name = "altitude", precision = 8, scale = 2)
+    var altitude: BigDecimal? = null,
+
     @Column(name = "longitude", precision = 11, scale = 8)
     var longitude: BigDecimal?,
 
     @Column(name = "recorded_at", nullable = false)
-    var recorderAt: LocalDateTime?,
+    var recordedAt: LocalDateTime?,
 
     @Column(name = "ai_description", columnDefinition = "TEXT")
     var aiDescription: String?,
@@ -64,11 +74,11 @@ class Note (
     var syncStatus : SyncStatus = SyncStatus.SYNCED,
 
 
-    @CreatedDate
+    @LastModifiedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     val createdAt: LocalDateTime = LocalDateTime.now(),
 
-    @CreatedDate
+    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     var updatedAt: LocalDateTime = LocalDateTime.now()
 )

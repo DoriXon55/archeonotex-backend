@@ -1,86 +1,57 @@
 package com.archeonotex.auth.resolver
 
 import com.archeonotex.auth.dto.AuthPayload
-import com.archeonotex.auth.services.JwtService
-import com.archeonotex.auth.services.RefreshTokenService
-import com.archeonotex.user.dto.CreateUserInput
-import com.archeonotex.user.models.User
-import com.archeonotex.user.repositories.UserRepository
-import graphql.GraphQLException
+import com.archeonotex.auth.services.AuthService
+import com.archeonotex.user.dto.UserLogin
+import com.archeonotex.user.dto.UserRegister
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.MutationMapping
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.Authentication
-import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Controller
 
-
 /**
- * Resolver responsible for authenticate, login, register or logout user
+ * Resolver responsible for authenticate, login, register or logout user.
+ * Acts as the GraphQL entry point, delegating business logic to [AuthService].
  *
- * @property [refreshTokenService] to generate refresh token
- * @property [userRepository] to manipulate user information in service
- * @property [passwordEncoder] for encoding user password
- * @property [jwtService] for generating access token, refresh token
+ * @property authService to handle underlying authentication processes
  */
 @Controller
-class AuthResolver (
-    private val refreshTokenService: RefreshTokenService,
-    private val userRepository: UserRepository,
-    private val passwordEncoder: PasswordEncoder,
-    private val jwtService: JwtService
+class AuthResolver(
+    private val authService: AuthService
 ) {
 
-
     /**
-     * Login existing user to system
+     * Login existing user to system using local credentials.
      *
-     * @param email is user account email
-     * @param password is user password for that account
+     * @param input is user login data containing email and password
      * @return [AuthPayload] with access token, refresh token and user data
-     * @throws GraphQLException if user is not found or password do not match
      */
-
     @MutationMapping
-    fun login(@Argument email: String, @Argument password: String): AuthPayload {
-        val user = userRepository.findByEmail(email) ?: throw GraphQLException("User not found")
-
-        if (!passwordEncoder.matches(password, user.passwordHash))
-            throw GraphQLException("Passwords do not match")
-
-        return AuthPayload(
-            user = user,
-            refreshToken = refreshTokenService.createRefreshToken(user),
-            accessToken = jwtService.generateToken(user)
-        )
+    fun login(@Argument input: UserLogin): AuthPayload {
+        return authService.loginUser(input)
     }
 
     /**
-     * Registers new user in system
+     * Registers new user in system.
      *
      * @param input is user register data
      * @return [AuthPayload] with access token, refresh token and user data
-     * @throws GraphQLException if email is already taken or there is no password
      */
     @MutationMapping
-    fun register(@Argument input: CreateUserInput): AuthPayload {
+    fun register(@Argument input: UserRegister): AuthPayload {
+        return authService.registerUser(input)
+    }
 
-        if (userRepository.existsByEmail(input.email)){
-            throw GraphQLException("User already exists")
-        }
-
-        val user = User(
-            email = input.email,
-            passwordHash = passwordEncoder.encode(input.password ?: throw GraphQLException("Passwords is required")),
-            fullName = input.fullName)
-
-        userRepository.save(user)
-
-        return AuthPayload(
-            user = user,
-            refreshToken = refreshTokenService.createRefreshToken(user),
-            accessToken = jwtService.generateToken(user)
-        )
+    /**
+     * Authenticates user via Google OAuth2.
+     *
+     * @param idToken raw Google ID token obtained from the mobile client
+     * @return [AuthPayload] with access token, refresh token and user data
+     */
+    @MutationMapping
+    fun loginWithGoogle(@Argument idToken: String): AuthPayload {
+        return authService.loginWithGoogle(idToken)
     }
 
     /**
@@ -89,32 +60,21 @@ class AuthResolver (
      *
      * @param token raw refresh token sent by the client
      * @return [AuthPayload] with new access token and rotated refresh token
-     * @throws GraphQLException if refresh token is invalid or expired
      */
     @MutationMapping
     fun refreshToken(@Argument token: String): AuthPayload {
-        val (user, newRefreshToken) = refreshTokenService.rotateRefreshToken(token)
-        return AuthPayload(
-            user = user,
-            accessToken = jwtService.generateToken(user),
-            refreshToken = newRefreshToken
-        )
+        return authService.refreshToken(token)
     }
 
-
     /**
-     * Logout user from system
+     * Logout user from system. Revokes active refresh tokens.
      *
-     * @param authentication to access information about user
-     * @return Boolean true
+     * @param authentication to access information about the currently logged in user
+     * @return Boolean true if successful
      */
     @MutationMapping
     @PreAuthorize("isAuthenticated()")
-    fun logout(authentication: Authentication) : Boolean {
-        val user = userRepository.findByEmail(authentication.name)!!
-        refreshTokenService.revokeAllUserTokens(user)
-        return true
+    fun logout(authentication: Authentication): Boolean {
+        return authService.logout(authentication.name)
     }
-
-
 }

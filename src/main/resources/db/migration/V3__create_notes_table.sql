@@ -3,6 +3,7 @@ CREATE TABLE notes
     id             UUID PRIMARY KEY        DEFAULT uuid_generate_v4(),
     project_id     uuid           not null references projects (id) ON DELETE CASCADE,
     user_id        uuid           not null references users (id) ON DELETE CASCADE,
+    category_id    uuid           not null references categories(id) ON DELETE SET NULL,
     title          varchar(255)   not null,
     content        text           null,
     latitude       decimal(10, 8) null,
@@ -27,4 +28,7 @@ CREATE INDEX idx_notes_project_id
 
 CREATE INDEX idx_notes_user_id
     ON notes (user_id);
+
+CREATE INDEX idx_notes_category_id ON notes(category_id);
+
 
