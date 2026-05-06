@@ -7,9 +7,6 @@ import com.archeonotex.user.dto.UserRegister
 import com.archeonotex.user.models.User
 import com.archeonotex.user.models.toProfileResponse
 import com.archeonotex.user.repositories.UserRepository
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier
-import com.google.api.client.http.javanet.NetHttpTransport
-import com.google.api.client.json.gson.GsonFactory
 import graphql.GraphQLException
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -32,13 +29,12 @@ class AuthServiceImpl(
     private val passwordEncoder: PasswordEncoder,
     private val jwtService: JwtService,
     private val refreshTokenService: RefreshTokenService,
+    private val googleAuthService: GoogleAuthService,
     @Value("\${spring.security.oauth2.client.registration.google.client-id:default-id}")
     private val googleClientId: String
 ) : AuthService {
 
-    private val googleVerifier = GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory())
-        .setAudience(listOf(googleClientId))
-        .build()
+
 
     @Transactional
     override fun registerUser(input: UserRegister): AuthPayload {
@@ -75,26 +71,7 @@ class AuthServiceImpl(
 
     @Transactional
     override fun loginWithGoogle(idToken: String): AuthPayload {
-        val googleIdToken = googleVerifier.verify(idToken)
-            ?: throw GraphQLException("Invalid Google token")
-
-        val payload = googleIdToken.payload
-        val email = payload.email
-        val name = payload["name"] as String
-        val googleUserId = payload.subject
-
-        var user = userRepository.findByEmail(email)
-
-        if (user == null) {
-            user = User(
-                email = email,
-                fullName = name,
-                provider = AuthProvider.GOOGLE,
-                providerId = googleUserId
-            )
-            user = userRepository.save(user)
-        }
-
+        val user = googleAuthService.verifyAndGetUser(idToken)
         return createAuthPayload(user)
     }
 
