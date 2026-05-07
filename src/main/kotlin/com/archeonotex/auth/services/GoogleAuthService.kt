@@ -4,8 +4,6 @@ import com.archeonotex.common.enums.AuthProvider
 import com.archeonotex.user.models.User
 import com.archeonotex.user.repositories.UserRepository
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier
-import com.google.api.client.http.javanet.NetHttpTransport
-import com.google.api.client.json.gson.GsonFactory
 import graphql.GraphQLException
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
@@ -14,12 +12,11 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 class GoogleAuthService(
     private val userRepository: UserRepository,
+    // TODO need to check this val
     @Value("\${google.client-id}")
     private val googleClientId: String,
+    private val verifier: GoogleIdTokenVerifier
 ) {
-    private val verifier = GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory())
-        .setAudience(listOf(googleClientId))
-        .build()
 
     @Transactional
     fun verifyAndGetUser(idToken: String): User {

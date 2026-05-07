@@ -48,15 +48,15 @@ class AuthServiceImpl(
             fullName = input.fullName,
             provider = AuthProvider.LOCAL
         )
-        userRepository.save(user)
+        val savedUser = userRepository.save(user)
 
-        return createAuthPayload(user)
+        return createAuthPayload(savedUser)
     }
 
     @Transactional(readOnly = true)
     override fun loginUser(input: UserLogin): AuthPayload {
         val user = userRepository.findByEmail(input.email)
-            ?: throw GraphQLException("Invalid credentials")
+            ?: throw GraphQLException("User with this email doesn't exist")
 
         if (user.provider != AuthProvider.LOCAL || user.passwordHash == null) {
             throw GraphQLException("Please login with ${user.provider}")

@@ -3,6 +3,10 @@ package com.archeonotex.auth.config
 import com.archeonotex.auth.services.JwtAuthFilter
 import com.archeonotex.auth.services.UserDetailsServiceImpl
 import com.archeonotex.user.repositories.UserRepository
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier
+import com.google.api.client.http.javanet.NetHttpTransport
+import com.google.api.client.json.gson.GsonFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
@@ -65,6 +69,12 @@ class SecurityConfig {
     @Bean
     fun userDetailsService(userRepository: UserRepository) : UserDetailsService = UserDetailsServiceImpl(userRepository)
 
+    @Bean
+    fun googleIdTokenVerifier(@Value(value = "\${google.client-id") clientId: String) : GoogleIdTokenVerifier{
+        return GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory())
+            .setAudience(listOf(clientId))
+            .build()
+    }
 
 
 }
