@@ -1,0 +1,50 @@
+extend scalar UUID
+extend scalar DateTime
+
+
+type User {
+    id: UUID!
+    email: String!
+    fullName: String!
+    provider: AuthProvider!
+    subscription: SubscriptionType!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+enum AuthProvider {
+    LOCAL
+    GOOGLE
+}
+
+enum SubscriptionType{
+    FREE
+    PRO
+}
+
+input CreateUserInput {
+    email: String!
+    fullName: String!
+    password: String!
+    provider: AuthProvider
+}
+
+input UpdateUserInput {
+    fullName: String
+    subscription: SubscriptionType
+}
+
+extend type Query{
+    me: User
+    user(id: UUID!): User
+    users: [User!]!
+}
+
+extend type Mutation {
+    createUser(input: CreateUserInput!) : User!
+    updateUser(id: UUID!, input: UpdateUserInput!) : User!
+    deleteUser(id: UUID!) : Boolean!
+}
+
+
+

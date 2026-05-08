@@ -1,0 +1,32 @@
+extend type Mutation {
+    login(input: UserLoginInput!) : AuthPayload!       # <-- Zmiana tutaj
+    register(input: UserRegisterInput!) : AuthPayload! # <-- Zmiana tutaj
+    refreshToken(token: String!) : AuthPayload!
+    loginWithGoogle(idToken: String!) : AuthPayload!
+    logout: Boolean!
+}
+
+input UserLoginInput {
+    email: String!
+    password: String!
+}
+
+input UserRegisterInput {
+    email: String!
+    password: String!
+    fullName: String!
+}
+
+type AuthPayload {
+    accessToken: String!
+    refreshToken: String!
+    user: UserProfileResponse!
+}
+
+type UserProfileResponse {
+    id: UUID!
+    email: String!
+    fullName: String!
+    subscription: SubscriptionType!
+    createdAt: DateTime!
+}

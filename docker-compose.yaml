@@ -1,5 +1,28 @@
 # docker-compose.yaml
 services:
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - "./prometheus.yml:/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - 3000:3000
+    restart: unless-stopped
+    environment:
+      - GF_DASHBOARDS_MIN_REFRESH_INTERVAL=1s
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - grafana-conf:/etc/grafana
+    networks:
+      - monitoring
+
   db:
     image: 'postgres:latest'
     environment:
@@ -15,6 +38,25 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - monitoring
+
+  app:
+    build: . # kropka wskazuje na budowanie obrazu z pliku Dockerfile w tym samym katalogu
+    container_name: project-app
+    ports:
+      - "8080:8080" # mapowanie portu aplikacji webowej
+    env_file: .env
+    environment:
+      # nadpisywanie wybranych parametrów application.properties:
+      # zamiast 'localhost' używamy 'db'
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
+      R2_ENDPOINT: http://minio:9000
+    depends_on:
+      db:
+        condition: service_healthy # aplikacja poczeka ze startem, aż baza będzie gotowa
+    networks:
+      - monitoring
 
   minio:
     image: minio/minio
@@ -27,7 +69,17 @@ services:
       - "9001:9001"  # Admin panel
     volumes:
       - minio_data:/data
+    networks:
+      - monitoring
+
+
+networks:
+  monitoring:
+    driver: bridge
+
 
 volumes:
   postgres_data:
   minio_data:
+  grafana-data:
+  grafana-conf:

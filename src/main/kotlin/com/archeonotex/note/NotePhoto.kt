@@ -1,15 +1,18 @@
 package com.archeonotex.note
 
 import jakarta.persistence.*
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.LocalDateTime
 import java.util.UUID
 
 @Entity
 @Table(name = "note_photos")
+@EntityListeners(AuditingEntityListener::class)
 class NotePhoto(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    var id: UUID? = null,
+    val id: UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "note_id", nullable = false)
@@ -30,6 +33,7 @@ class NotePhoto(
     @Column(name = "sort_order", nullable = false)
     var sortOrder: Int = 0,
 
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: LocalDateTime = LocalDateTime.now()
 )
