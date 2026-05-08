@@ -3,7 +3,6 @@ package com.archeonotex.auth.services
 import com.archeonotex.auth.models.RefreshToken
 import com.archeonotex.auth.repositories.RefreshTokenRepository
 import com.archeonotex.user.models.User
-import com.archeonotex.user.repositories.UserRepository
 import graphql.GraphQLException
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
@@ -19,16 +18,15 @@ import java.util.UUID
  * only the raw token is returned to the client.
  *
  * @property refreshTokenRepository for persisting tokens
- * @property userRepository for loading user data during rotation
  */
 @Service
 class RefreshTokenService(
     private val refreshTokenRepository: RefreshTokenRepository,
-    private val userRepository: UserRepository
-)
-{
     @Value("\${jwt.refresh-expiration-days:30}")
     private var refreshExpirationDays: Long = 30
+)
+{
+
 
 
     /**
