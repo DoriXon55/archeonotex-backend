@@ -3,7 +3,7 @@ package com.archeonotex.find
 import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.note.Note
-import com.archeonotex.project.Project
+import com.archeonotex.project.models.Project
 import jakarta.persistence.*
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate

@@ -3,3 +3,4 @@ type Mutation
 
 scalar UUID
 scalar DateTime
+scalar BigDecimal

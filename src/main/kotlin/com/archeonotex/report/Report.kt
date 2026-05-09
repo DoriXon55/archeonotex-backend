@@ -2,7 +2,7 @@ package com.archeonotex.report
 
 import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.ReportStatus
-import com.archeonotex.project.Project
+import com.archeonotex.project.models.Project
 import com.archeonotex.report.templates.ReportTemplates
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

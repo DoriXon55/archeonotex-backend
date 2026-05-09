@@ -1,0 +1,53 @@
+extend scalar UUID
+extend scalar DateTime
+extend scalar BigDecimal
+
+enum SyncStatus{
+    SYNCED
+    PENDING
+    CONFLICT
+}
+
+type Project{
+    id: UUID!
+    user: User!
+    name: String!
+    description: String
+    azpNumber: String
+    permitNumber: String
+    permitIssuedAt: String
+    permitExpiresAt: String
+    latitude: BigDecimal
+    longitude: BigDecimal
+    locationName: String
+    isArchived: Boolean
+    syncStatus: SyncStatus!
+    createdAt: DateTime
+    updatedAt: DateTime
+}
+
+input CreateProjectInput {
+    name: String!
+    description: String
+    azpNumber: String
+    permitNumber: String
+    permitIssuedAt: String
+    permitExpiresAt: String
+    latitude: BigDecimal
+    longitude: BigDecimal
+    locationName: String
+    syncStatus: SyncStatus!
+}
+
+input UpdateProjectInput {
+    name: String
+    description: String
+    azpNumber: String
+    permitNumber: String
+    permitIssuedAt: String
+    permitExpiresAt: String
+    latitude: BigDecimal
+    longitude: BigDecimal
+    locationName: String
+    syncStatus: SyncStatus
+}

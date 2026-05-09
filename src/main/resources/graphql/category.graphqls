@@ -1,0 +1,32 @@
+extend scalar UUID
+extend scalar DateTime
+
+type Category {
+    id: UUID!
+    name: String!
+    color: String
+    icon: String
+    createdAt: DateTime!
+}
+
+input CategoryCreateInput {
+    projectId: UUID!
+    name: String!
+    color: String
+    icon: String
+}
+input CategoryUpdateInput {
+    name: String
+    color: String
+    icon: String
+}
+
+extend type Query {
+    getCategoriesForProject(projectId: UUID!): [Category!]!
+}
+
+extend type Mutation {
+    createCategory(input: CategoryCreateInput!): Category!
+    deleteCategory(id: UUID!): Boolean!
+    updateCategory(id: UUID!, input: CategoryUpdateInput!): Category!
+}

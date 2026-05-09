@@ -1,7 +1,7 @@
 package com.archeonotex.category
 
 import com.archeonotex.user.models.User
-import com.archeonotex.project.Project
+import com.archeonotex.project.models.Project
 import jakarta.persistence.*
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener

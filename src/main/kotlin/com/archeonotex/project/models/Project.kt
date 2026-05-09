@@ -1,7 +1,7 @@
-package com.archeonotex.project
+package com.archeonotex.project.models
 
-import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.SyncStatus
+import com.archeonotex.user.models.User
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -12,7 +12,6 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
-import jakarta.persistence.PreUpdate
 import jakarta.persistence.Table
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate

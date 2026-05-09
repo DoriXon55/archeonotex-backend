@@ -13,7 +13,7 @@ import org.springframework.security.core.userdetails.UserDetails
  *
  * @param user the authenticated user entity
  */
-class UserPrincipal(private val user: User) : UserDetails, CredentialsContainer {
+class UserPrincipal(val user: User) : UserDetails, CredentialsContainer {
 
     private var password: String? = user.passwordHash
     override fun getAuthorities(): Collection<GrantedAuthority> = listOf(SimpleGrantedAuthority("ROLE_USER"))
@@ -25,7 +25,7 @@ class UserPrincipal(private val user: User) : UserDetails, CredentialsContainer 
     override fun getUsername(): String = user.email
 
     override fun eraseCredentials() {
-        password = null;
+        password = null
     }
 
     override fun isAccountNonExpired(): Boolean = true

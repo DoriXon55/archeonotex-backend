@@ -3,7 +3,7 @@ package com.archeonotex.note
 import com.archeonotex.category.Category
 import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.SyncStatus
-import com.archeonotex.project.Project
+import com.archeonotex.project.models.Project
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
@@ -16,7 +16,6 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
-import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.math.BigDecimal
