@@ -51,3 +51,14 @@ input UpdateProjectInput {
     locationName: String
     syncStatus: SyncStatus
 }
+
+extend type Query {
+    findAllByUserId: [Project!]!
+    getProjectById(id: UUID!): Project
+}
+
+extend type Mutation {
+    createProject(input: CreateProjectInput!): Project!
+    updateProject(id: UUID!, input: UpdateProjectInput!): Project!
+    deleteProject(id: UUID!): Boolean!
+}
