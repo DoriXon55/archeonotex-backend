@@ -1,6 +1,6 @@
 package com.archeonotex.note
 
-import com.archeonotex.category.Category
+import com.archeonotex.category.models.Category
 import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.project.models.Project

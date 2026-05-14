@@ -1,4 +1,4 @@
-package com.archeonotex.category
+package com.archeonotex.category.models
 
 import com.archeonotex.note.Note
 import jakarta.persistence.*
