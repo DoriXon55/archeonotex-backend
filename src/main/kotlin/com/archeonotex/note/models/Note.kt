@@ -1,9 +1,10 @@
-package com.archeonotex.note
+package com.archeonotex.note.models
 
 import com.archeonotex.category.models.Category
 import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.project.models.Project
+import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
@@ -14,7 +15,10 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
+import jakarta.persistence.JoinTable
+import jakarta.persistence.ManyToMany
 import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
@@ -39,9 +43,16 @@ class Note (
     @JoinColumn(name = "user_id", nullable = false)
     var user: User,
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id", nullable = false)
-    var category: Category? = null,
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "note_categories",
+        joinColumns = [JoinColumn(name = "note_id")],
+        inverseJoinColumns = [JoinColumn(name = "category_id")]
+    )
+    var categories: MutableSet<Category> = mutableSetOf(),
+
+    @OneToMany(mappedBy = "note", cascade = [CascadeType.ALL], orphanRemoval = true)
+    var photos: MutableList<NotePhoto> = mutableListOf(),
 
 
     @Column(name = "title", nullable = false, length = 255)

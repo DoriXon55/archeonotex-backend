@@ -14,5 +14,4 @@ data class CreateProjectInput(
     val latitude: BigDecimal?,
     val longitude: BigDecimal?,
     val locationName: String?,
-    val syncStatus: SyncStatus
 )

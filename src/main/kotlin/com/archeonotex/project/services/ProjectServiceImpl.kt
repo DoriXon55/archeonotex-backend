@@ -82,7 +82,7 @@ class ProjectServiceImpl(
         input.longitude?.let { project.longitude = it }
         input.locationName?.let { project.locationName = it }
 
-        input.syncStatus?.let { project.syncStatus = it }
+        project.syncStatus = SyncStatus.SYNCED
 
         return projectRepository.save(project)
     }

@@ -2,12 +2,6 @@ extend scalar UUID
 extend scalar DateTime
 extend scalar BigDecimal
 
-enum SyncStatus{
-    SYNCED
-    PENDING
-    CONFLICT
-}
-
 type Project{
     id: UUID!
     user: User!
@@ -36,7 +30,6 @@ input CreateProjectInput {
     latitude: BigDecimal
     longitude: BigDecimal
     locationName: String
-    syncStatus: SyncStatus!
 }
 
 input UpdateProjectInput {
@@ -49,7 +42,6 @@ input UpdateProjectInput {
     latitude: BigDecimal
     longitude: BigDecimal
     locationName: String
-    syncStatus: SyncStatus
 }
 
 extend type Query {

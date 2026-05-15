@@ -1,0 +1,80 @@
+extend scalar UUID
+extend scalar DateTime
+extend scalar BigDecimal
+extend scalar Long
+
+type Note {
+    id: UUID!
+    project: Project!
+    user: User
+    categories: [Category!]!
+    photos: [NotePhoto!]!
+    title: String!
+    content: String
+    latitude: BigDecimal
+    altitude: BigDecimal
+    longitude: BigDecimal
+    recordedAt: DateTime
+    aiDescription: String
+    aiAnalyzedAt: DateTime
+    createdAt: DateTime
+    updatedAt: DateTime
+}
+
+type NotePhoto {
+    id: UUID!
+    storageKey: String!
+    fileName: String!
+    fileSize: Long!
+    mimeType: String!
+    sortOrder: Int!
+    createdAt: DateTime!
+}
+
+input AddPhotoInput {
+    noteId: UUID!
+    storageKey: String!
+    fileName: String!
+    fileSize: Long!
+    mimeType: String!
+}
+
+input CreateNoteInput {
+    title: String!
+    projectId: UUID!
+    categoryIds: [UUID!]
+    content: String
+    latitude: BigDecimal
+    altitude: BigDecimal
+    longitude: BigDecimal
+    recordedAt: DateTime
+    aiDescription: String
+    aiAnalyzedAt: DateTime
+}
+
+input UpdateNoteInput {
+    title: String
+    content: String
+    categoryIds: [UUID!]
+    latitude: BigDecimal
+    altitude: BigDecimal
+    longitude: BigDecimal
+    recordedAt: DateTime
+    aiDescription: String
+    aiAnalyzedAt: DateTime
+}
+
+
+
+extend type Query {
+    getNotesForProject(projectId: UUID!) : [Note!]
+}
+
+extend type Mutation {
+    createNote(input: CreateNoteInput!) : Note!
+    updateNote(id: UUID!, input: UpdateNoteInput!) : Note!
+    deleteNote(id: UUID!) : Boolean!
+
+    addPhotoToNote(input: AddPhotoInput!): NotePhoto!
+    deletePhoto(id: UUID!): Boolean!
+}

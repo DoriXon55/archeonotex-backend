@@ -1,4 +1,4 @@
-package com.archeonotex.note
+package com.archeonotex.note.models
 
 import jakarta.persistence.*
 import org.springframework.data.annotation.CreatedDate
