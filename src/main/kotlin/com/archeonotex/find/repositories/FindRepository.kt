@@ -6,8 +6,7 @@ import java.util.Optional
 import java.util.UUID
 
 interface FindRepository : JpaRepository<Find, UUID> {
-    fun findByName(name: String): Optional<Find>
-    fun findByNameAndFindNumber(name: String?, findNumber: Int): Optional<Find>
-    fun findByFindNumber(findNumber: Int): Optional<Find>
-    fun getFindsByProjectId(projectId: UUID): Optional<Find>
+    fun findAllByProjectId(projectId: UUID): List<Find>
+    fun findByProjectIdAndFindNumber(projectId: UUID, findNumber: String): Optional<Find>
+    fun existsByProjectIdAndFindNumber(projectId: UUID, findNumber: String): Boolean
 }

@@ -79,6 +79,7 @@ input AddFindPhotoInput {
 
 extend type Query {
     getFindsForProject(projectId: UUID!) : [Find!]
+    getFind(id: UUID!) : Find!
 }
 
 extend type Mutation {
