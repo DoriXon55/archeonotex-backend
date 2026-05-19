@@ -1,26 +1,36 @@
 package com.archeonotex.note.services
 
-import com.archeonotex.category.models.Category
 import com.archeonotex.category.repositories.CategoryRepository
 import com.archeonotex.note.dto.AddPhotoInput
 import com.archeonotex.note.dto.CreateNoteInput
 import com.archeonotex.note.dto.UpdateNoteInput
 import com.archeonotex.note.models.Note
 import com.archeonotex.note.models.NotePhoto
+import com.archeonotex.note.repositories.NotePhotoRepository
 import com.archeonotex.note.repositories.NoteRepository
 import com.archeonotex.project.repositories.ProjectRepository
 import com.archeonotex.user.models.User
 import graphql.GraphQLException
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import java.time.LocalDateTime
 import java.util.UUID
 
+
+
+/**
+ * Implementation of [NoteService].
+ * Orchestrates interactions between [NoteRepository], [ProjectRepository],
+ * [CategoryRepository], and [NotePhotoRepository].
+ * Handles mapping of many-to-many relationships (tags) and one-to-many (photos).
+ */
 @Service
 @Transactional
 class NoteServiceImpl(
     private val noteRepository: NoteRepository,
     private val projectRepository: ProjectRepository,
     private val categoryRepository: CategoryRepository,
+    private val notePhotoRepository : NotePhotoRepository
 ) : NoteService {
     override fun getNotesForProject(
         projectId: UUID,
@@ -31,7 +41,7 @@ class NoteServiceImpl(
                 GraphQLException("Project not found")
             }
 
-        if (project.user.id == user.id) {
+        if (project.user.id != user.id) {
             throw GraphQLException("You don't have permission to access this project's notes")
         }
 
@@ -44,23 +54,23 @@ class NoteServiceImpl(
         val project = projectRepository.findById(input.projectId)
             .orElseThrow { GraphQLException("Project not found") }
 
-        if (project.user.id == user.id ) {
+        if (project.user.id != user.id ) {
             throw GraphQLException("You don't have permission to add notes to this project")
         }
 
-        val categories: MutableSet<Category> = categoryRepository.findAllByProjectId(input.projectId).toMutableSet()
+        val categories = categoryRepository.findAllById(input.categoryIds).toMutableSet()
 
         val createNote = Note(
             user = user,
             project = project,
-            // TODO PHOTOS
+            photos = mutableListOf(),
             categories = categories,
             title = input.title,
             content = input.content,
             latitude = input.latitude,
             longitude = input.longitude,
             altitude = input.altitude,
-            recordedAt = input.recordedAt,
+            recordedAt = input.recordedAt ?: LocalDateTime.now(),
             aiDescription = input.aiDescription,
             aiAnalyzedAt = input.aiAnalyzedAt,
         )
@@ -72,7 +82,7 @@ class NoteServiceImpl(
         val note = noteRepository.findById(id)
             .orElseThrow { GraphQLException("Note not found") }
 
-        if (note.user.id == user.id) {
+        if (note.user.id != user.id) {
             throw GraphQLException("You don't have permission to delete notes")
         }
 
@@ -88,7 +98,7 @@ class NoteServiceImpl(
         val note = noteRepository.findById(id)
         .orElseThrow { GraphQLException("Note not found") }
 
-        if (note.user.id == user.id) {
+        if (note.user.id != user.id) {
             throw GraphQLException("You don't have permission to update notes")
         }
 
@@ -102,6 +112,10 @@ class NoteServiceImpl(
         input.aiDescription?.let { note.aiDescription = it }
         input.aiAnalyzedAt?.let { note.aiAnalyzedAt = it }
 
+        input.categoryIds?.let  { ids ->
+            note.categories = categoryRepository.findAllById(ids).toMutableSet()
+        }
+
         return noteRepository.save(note)
 
     }
@@ -110,10 +124,35 @@ class NoteServiceImpl(
         input: AddPhotoInput,
         user: User
     ): NotePhoto {
-        TODO("Not yet implemented")
+        val note = noteRepository.findById(input.noteId)
+            .orElseThrow { GraphQLException("Note not found") }
+
+        if(note.user.id != user.id)
+        {
+            throw GraphQLException("You don't have permission to add photo to this note")
+        }
+
+        val photo = NotePhoto(
+            note = note,
+            storageKey =  input.storageKey,
+            fileName = input.fileName,
+            fileSize = input.fileSize,
+            mimeType = input.mimeType,
+        )
+
+        return notePhotoRepository.save(photo)
+
     }
 
     override fun deletePhoto(id: UUID, user: User): Boolean {
-        TODO("Not yet implemented")
+        val photo = notePhotoRepository.findById(id)
+            .orElseThrow { GraphQLException("Photo not found") }
+
+        if (photo.note.user.id != user.id) {
+            throw GraphQLException("You don't have permission to delete this photo")
+        }
+
+        notePhotoRepository.delete(photo)
+        return true
     }
 }
