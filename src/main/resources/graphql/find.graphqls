@@ -1,0 +1,91 @@
+
+
+type Find {
+    id: UUID!
+    note: Note
+    project: Project!
+    user: User!
+    photos: [FindPhoto]
+    findNumber: String!
+    name: String!
+    material: String
+    dimensions: String
+    weight: BigDecimal
+    conditionState: String
+    context: String
+    depth: BigDecimal
+    latitude: BigDecimal
+    longitude: BigDecimal
+    aiDescription: String
+    aiAnalyzedAt: DateTime
+    recorderAt: DateTime!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type FindPhoto{
+    id: UUID!
+    find: Find!
+    storageKey: String!
+    fileName: String!
+    fileSize: Long!
+    mimeType: String!
+    sortOrder: Int!
+    createdAt: DateTime!
+}
+
+input CreateFindInput {
+    projectId: UUID!
+    noteId: UUID
+    findNumber: String!
+    name: String!
+    material: String
+    dimensions: String
+    weight: BigDecimal
+    conditionState: String
+    context: String
+    depth: BigDecimal
+    latitude: BigDecimal
+    longitude: BigDecimal
+    aiDescription: String
+    aiAnalyzedAt: DateTime
+    recordedAt: DateTime!
+}
+
+input UpdateFindInput {
+    noteId: UUID
+    findNumber: String
+    name: String
+    material: String
+    dimensions: String
+    weight: BigDecimal
+    conditionState: String
+    context: String
+    depth: BigDecimal
+    latitude: BigDecimal
+    longitude: BigDecimal
+    aiDescription: String
+    aiAnalyzedAt: DateTime
+    recordedAt: DateTime
+}
+
+input AddFindPhotoInput {
+    findId: UUID!
+    storageKey: String!
+    fileName: String!
+    fileSize: Long!
+    mimeType: String!
+}
+
+extend type Query {
+    getFindsForProject(projectId: UUID!) : [Find!]
+}
+
+extend type Mutation {
+    createFind(input: CreateFindInput!) : Find!
+    updateFind(id: UUID!, input: UpdateFindInput!) : Find!
+    deleteFind(id: UUID!) : Boolean!
+
+    addPhotoToFind(input: AddFindPhotoInput!) : FindPhoto!
+    deletePhotoFind(id: UUID!) : Boolean!
+}

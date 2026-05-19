@@ -1,10 +1,23 @@
-package com.archeonotex.find
+package com.archeonotex.find.models
 
-import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.note.models.Note
 import com.archeonotex.project.models.Project
-import jakarta.persistence.*
+import com.archeonotex.user.models.User
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EntityListeners
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.OneToMany
+import jakarta.persistence.Table
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
@@ -31,6 +44,9 @@ class Find(
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     var user: User,
+
+    @OneToMany(mappedBy = "find", cascade = [CascadeType.ALL], orphanRemoval = true)
+    var photos: MutableList<FindPhoto> = mutableListOf(),
 
     @Column(name = "find_number", nullable = false, length = 50)
     var findNumber: String,
@@ -82,5 +98,6 @@ class Find(
     @Enumerated(EnumType.STRING)
     @Column(name = "sync_status", nullable = false, length = 10)
     var syncStatus: SyncStatus = SyncStatus.SYNCED
+
 
 )

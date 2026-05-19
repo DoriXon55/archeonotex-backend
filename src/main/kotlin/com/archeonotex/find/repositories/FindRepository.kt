@@ -1,5 +1,6 @@
-package com.archeonotex.find
+package com.archeonotex.find.repositories
 
+import com.archeonotex.find.models.Find
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.Optional
 import java.util.UUID
