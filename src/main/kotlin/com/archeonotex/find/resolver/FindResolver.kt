@@ -1,9 +1,9 @@
 package com.archeonotex.find.resolver
 
 import com.archeonotex.auth.config.UserPrincipal
-import com.archeonotex.find.dtos.AddFindPhotoInput
-import com.archeonotex.find.dtos.CreateFindInput
-import com.archeonotex.find.dtos.UpdateFindInput
+import com.archeonotex.find.dto.AddFindPhotoInput
+import com.archeonotex.find.dto.CreateFindInput
+import com.archeonotex.find.dto.UpdateFindInput
 import com.archeonotex.find.models.Find
 import com.archeonotex.find.models.FindPhoto
 import com.archeonotex.find.services.FindService

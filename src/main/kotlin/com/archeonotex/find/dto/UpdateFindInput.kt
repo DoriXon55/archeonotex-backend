@@ -1,4 +1,4 @@
-package com.archeonotex.find.dtos
+package com.archeonotex.find.dto
 
 import java.math.BigDecimal
 import java.time.LocalDateTime

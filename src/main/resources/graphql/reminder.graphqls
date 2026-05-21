@@ -1,0 +1,50 @@
+enum ReminderType {
+    PERMIT_EXPIRY
+    REPORT_DEADLINE
+}
+
+type Reminder {
+    id: UUID!
+    project: Project!
+    user: User!
+    title: String!
+    description: String
+    type: ReminderType!
+    remindAt: DateTime!
+    daysBefore: Int!
+    permitExpiresAt: DateTime
+    reportDeadlineAt: DateTime
+    isDismissed: Boolean!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+input CreateReminderInput {
+    projectId: UUID!
+    title: String!
+    description: String
+    type: ReminderType!
+    daysBefore: Int!
+    permitExpiresAt: DateTime
+    reportDeadlineAt: DateTime
+}
+
+input UpdateReminderInput {
+    title: String
+    description: String
+    daysBefore: Int
+    permitExpiresAt: DateTime
+    reportDeadlineAt: DateTime
+    isDismissed: Boolean
+}
+
+extend type Query {
+    getRemindersForProject(projectId: UUID!) : [Reminder!]
+    getReminder(id: UUID!) : Reminder!
+}
+
+extend type Mutation {
+    createReminder(input: CreateReminderInput!) : Reminder!
+    updateReminder(id: UUID!, input: UpdateReminderInput!) : Reminder!
+    deleteReminder(id: UUID!) : Boolean!
+}

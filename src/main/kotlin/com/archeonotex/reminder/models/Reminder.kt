@@ -1,9 +1,9 @@
-package com.archeonotex.reminder
+package com.archeonotex.reminder.models
 
-import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.ReminderType
 import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.project.models.Project
+import com.archeonotex.user.models.User
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
