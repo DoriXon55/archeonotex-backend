@@ -7,22 +7,14 @@ CREATE TABLE reminders
     description        text         null,
     type               varchar(20)  not null default 'PERMIT_EXPIRY',
     remind_at          date         not null, -- remind date
-    days_before        integer      not null, -- how many days before user want his reminder
-    permit_expires_at  date         null,
-    report_deadline_at date         null,
+    days_before        integer      NULL, -- how many days before user want his reminder
     is_dismissed       boolean      not null default false,
     sync_status        varchar(10)  NOT NULL DEFAULT 'SYNCED',
     created_at         timestamp    not null default now(),
     updated_at         timestamp    not null default now(),
 
     CONSTRAINT chk_reminders_type
-        CHECK (type IN ('PERMIT_EXPIRY', 'REPORT_DEADLINE')),
-    CONSTRAINT chk_reminders_dates
-        CHECK (
-            (type = 'PERMIT_EXPIRY' AND permit_expires_at IS NOT NULL) OR
-            (type = 'REPORT_DEADLINE' AND report_deadline_at IS NOT NULL)
-            ),
-
+        CHECK (type IN ('PERMIT_EXPIRY', 'REPORT_DEADLINE', 'CUSTOM')),
     CONSTRAINT chk_sync_status
         CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );

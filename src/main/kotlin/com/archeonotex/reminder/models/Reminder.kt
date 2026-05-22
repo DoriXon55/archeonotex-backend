@@ -52,14 +52,8 @@ class Reminder(
     @Column(name = "remind_at", nullable = false)
     var remindAt: LocalDate,
 
-    @Column(name = "days_before", nullable = false)
-    var daysBefore: Int,
-
-    @Column(name = "permit_expires_at")
-    var permitExpiresAt: LocalDate?,
-
-    @Column(name = "report_deadline_at")
-    var reportDeadlineAt: LocalDate?,
+    @Column(name = "days_before")
+    var daysBefore: Int?,
 
     @Column(name = "is_dismissed", nullable = false)
     var isDismissed: Boolean = false,

@@ -15,6 +15,12 @@ import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import java.util.UUID
 
+
+/**
+ * Implementation of [FindService].
+ * Interacts with repositories to manage finds, handling authorization
+ * and optional relations (like nullable notes).
+ */
 @Service
 @Transactional
 class FindServiceImpl (
@@ -62,7 +68,7 @@ class FindServiceImpl (
             throw GraphQLException("Find with number ${input.findNumber} already exists in this project")
         }
 
-        val note = input.noteId.let { id ->
+        val note = input.noteId?.let { id ->
             val foundNote = noteRepository.findById(id)
                 .orElseThrow { GraphQLException("Note not found") }
 
@@ -108,7 +114,7 @@ class FindServiceImpl (
             throw GraphQLException("You don't have permission to update this find")
         }
 
-        input.noteId.let { noteId ->
+        input.noteId?.let { noteId ->
             val note = noteRepository.findById(noteId)
                 .orElseThrow { GraphQLException("Note not found") }
 

@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 data class UpdateFindInput(
-    val noteId: UUID,
+    val noteId: UUID?,
     val findNumber: String?,
     val name: String?,
     val material: String?,

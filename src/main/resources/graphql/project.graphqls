@@ -12,6 +12,7 @@ type Project{
     permitNumber: String
     permitIssuedAt: String
     permitExpiresAt: String
+    reportDeadlineAt: String
     latitude: BigDecimal
     longitude: BigDecimal
     locationName: String
@@ -27,6 +28,7 @@ input CreateProjectInput {
     permitNumber: String
     permitIssuedAt: String
     permitExpiresAt: String
+    reportDeadlineAt: String
     latitude: BigDecimal
     longitude: BigDecimal
     locationName: String
@@ -39,6 +41,7 @@ input UpdateProjectInput {
     permitNumber: String
     permitIssuedAt: String
     permitExpiresAt: String
+    reportDeadlineAt: String
     latitude: BigDecimal
     longitude: BigDecimal
     locationName: String

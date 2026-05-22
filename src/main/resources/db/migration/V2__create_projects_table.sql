@@ -8,6 +8,7 @@ CREATE TABLE projects
     permit_number     VARCHAR(100)   NULL,
     permit_issued_at  DATE           NULL,
     permit_expires_at DATE           NULL,
+    report_deadline_at DATE          NULL,
     latitude          DECIMAL(10, 8) NULL,
     longitude         DECIMAL(11, 8) NULL,
     location_name     VARCHAR(255)   NULL,

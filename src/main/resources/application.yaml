@@ -7,6 +7,14 @@ spring:
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
 
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY}
+      chat:
+        options:
+          model: claude-sonnet-4-20250514
+          max-tokens: 2000
+
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -59,10 +67,6 @@ storage:
     secret-key: ${R2_SECRET_KEY}
     bucket: ${R2_BUCKET}
 
-ai:
-  api-key: ${AI_API_KEY}
-  model: # fill later
-  max-tokens: 1000
 
 logging:
   level:

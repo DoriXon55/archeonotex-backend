@@ -1,12 +1,10 @@
 package com.archeonotex.reminder.dto
 
-import java.time.LocalDateTime
+import java.time.LocalDate
 
 data class UpdateReminderInput(
     val title: String?,
     val description: String?,
-    val daysBefore: Int?,
-    val permitExpiresAt: LocalDateTime?,
-    val reportDeadlineAt: LocalDateTime?,
+    val remindAt: LocalDate?,
     val isDismissed: Boolean?
 )

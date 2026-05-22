@@ -15,6 +15,10 @@ import org.springframework.stereotype.Controller
 import java.util.UUID
 
 
+/**
+ * GraphQL Controller for handling operations related to archaeological finds.
+ * Exposes queries and mutations to the frontend and secures them using [AuthenticationPrincipal].
+ */
 @Controller
 class FindResolver(
     private val findService: FindService

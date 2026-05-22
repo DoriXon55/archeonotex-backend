@@ -10,10 +10,8 @@ type Reminder {
     title: String!
     description: String
     type: ReminderType!
-    remindAt: DateTime!
+    remindAt: Date!
     daysBefore: Int!
-    permitExpiresAt: DateTime
-    reportDeadlineAt: DateTime
     isDismissed: Boolean!
     createdAt: DateTime!
     updatedAt: DateTime!
@@ -23,18 +21,13 @@ input CreateReminderInput {
     projectId: UUID!
     title: String!
     description: String
-    type: ReminderType!
-    daysBefore: Int!
-    permitExpiresAt: DateTime
-    reportDeadlineAt: DateTime
+    remindAt: Date!
 }
 
 input UpdateReminderInput {
     title: String
     description: String
-    daysBefore: Int
-    permitExpiresAt: DateTime
-    reportDeadlineAt: DateTime
+    remindAt: Date
     isDismissed: Boolean
 }
 

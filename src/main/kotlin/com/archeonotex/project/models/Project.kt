@@ -49,6 +49,9 @@ class Project (
     @Column(name = "permit_expires_at")
     var permitExpiresAt: LocalDate?,
 
+    @Column(name = "report_deadline_at")
+    var reportDeadlineAt: LocalDate?,
+
     @Column(name = "latitude", precision = 10, scale = 8)
     var latitude: BigDecimal?,
 
