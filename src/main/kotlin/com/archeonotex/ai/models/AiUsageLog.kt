@@ -32,6 +32,9 @@ class AiUsageLog(
     @Column(name = "tokens_used")
     val tokensUsed: Int? = null,
 
+    @Column(name = "credits_used", nullable = false)
+    val creditsUsed: Int,
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     val createdAt: LocalDateTime = LocalDateTime.now()

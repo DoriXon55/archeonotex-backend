@@ -6,6 +6,7 @@ CREATE TABLE ai_usage_log
     action_type VARCHAR(30) NOT NULL,
     entity_id   UUID      NULL,
     tokens_used INTEGER   NULL,
+    credits_used INTEGER NOT NULL DEFAULT 1,
     created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
 
     CONSTRAINT chk_ai_usage_action
