@@ -175,7 +175,7 @@ class FindServiceImpl (
 
         val photo = FindPhoto(
             find = find,
-            storageKey = input.storageKey,
+            fileId = input.storageKey,
             fileName = input.fileName,
             fileSize = input.fileSize,
             mimeType = input.mimeType

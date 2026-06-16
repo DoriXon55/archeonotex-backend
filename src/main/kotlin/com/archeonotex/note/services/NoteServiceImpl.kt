@@ -134,7 +134,7 @@ class NoteServiceImpl(
 
         val photo = NotePhoto(
             note = note,
-            storageKey =  input.storageKey,
+            fileId =  input.storageKey,
             fileName = input.fileName,
             fileSize = input.fileSize,
             mimeType = input.mimeType,

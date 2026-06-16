@@ -1,0 +1,25 @@
+enum ReportStatus{
+    DRAFT,
+    GENERATED,
+    FAILED
+}
+
+
+type Report{
+    id: UUID!
+    project: Project!
+    user: User!
+    title: String
+    fileKey: String
+    status: ReportStatus
+    generatedAt: DateTime
+    updatedAt: DateTime
+}
+
+extend type Mutation {
+
+}
+
+extend type Query {
+    
+}

@@ -18,8 +18,8 @@ class FindPhoto(
     @JoinColumn(name = "find_id", nullable = false)
     var find: Find,
 
-    @Column(name = "storage_key", nullable = false, length = 500)
-    var storageKey: String,
+    @Column(name = "fileId", nullable = false, length = 500)
+    var fileId: String,
 
     @Column(name = "file_name", nullable = false, length = 255)
     var fileName: String,

@@ -1,5 +1,6 @@
-package com.archeonotex.report
+package com.archeonotex.report.repositories
 
+import com.archeonotex.report.models.Report
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.UUID
 

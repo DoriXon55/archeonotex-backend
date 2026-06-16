@@ -14,8 +14,6 @@ CREATE TABLE finds
     depth           DECIMAL(6, 2)  NULL,
     latitude        DECIMAL(10, 8) NULL,
     longitude       DECIMAL(11, 8) NULL,
-    ai_description  TEXT           NULL,
-    ai_analyzed_at  TIMESTAMP      NULL,
     recorded_at     TIMESTAMP      NOT NULL,
     created_at      TIMESTAMP      NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMP      NOT NULL DEFAULT NOW(),

@@ -1,9 +1,8 @@
-package com.archeonotex.report
+package com.archeonotex.report.models
 
-import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.ReportStatus
 import com.archeonotex.project.models.Project
-import com.archeonotex.report.templates.ReportTemplates
+import com.archeonotex.user.models.User
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
@@ -37,10 +36,6 @@ class Report(
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     var user: User,
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "template_id", nullable = true)
-    var template: ReportTemplates? = null,
 
     @Column(name = "title", nullable = false, length = 255)
     var title: String,
