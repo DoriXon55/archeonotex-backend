@@ -4,6 +4,7 @@ import com.archeonotex.category.dto.CategoryCreateInput
 import com.archeonotex.category.dto.CategoryUpdateInput
 import com.archeonotex.category.models.Category
 import com.archeonotex.category.repositories.CategoryRepository
+import com.archeonotex.common.extensions.findOwnedBy
 import com.archeonotex.project.repositories.ProjectRepository
 import com.archeonotex.user.models.User
 import graphql.GraphQLException
@@ -27,17 +28,8 @@ class CategoryServiceImpl(
         projectId: UUID,
         user: User
     ): List<Category> {
-        val project = projectRepository.findById(projectId).orElseThrow{
-            GraphQLException("Project does not exists")
-        }
-
-        if (project.user.id == user.id) {
-            return categoryRepository.findAllByProjectId(projectId)
-        } else {
-            throw GraphQLException("You don't have permission to access this project")
-        }
-
-
+        projectRepository.findOwnedBy(projectId, user, "Project")
+        return categoryRepository.findAllByProjectId(projectId)
     }
 
     override fun createCategory(
@@ -45,12 +37,7 @@ class CategoryServiceImpl(
         user: User
     ): Category {
 
-        val project = projectRepository.findById(input.projectId)
-            .orElseThrow { GraphQLException("Project not found") }
-
-        if (project.user.id != user.id) {
-            throw GraphQLException("You don't have permission to add categories to this project")
-        }
+        val project = projectRepository.findOwnedBy(input.projectId, user, "Project")
 
         val createCategory = Category(
             user = user,
@@ -67,13 +54,7 @@ class CategoryServiceImpl(
         categoryId: UUID,
         user: User
     ): Boolean {
-        val category = categoryRepository.findById(categoryId)
-            .orElseThrow { GraphQLException("Category not found") }
-
-        if (category.user.id != user.id ) {
-            throw GraphQLException("You don't have permission to delete this category")
-        }
-
+        val category = categoryRepository.findOwnedBy(categoryId, user, "Category")
         categoryRepository.delete(category)
         return true
     }
@@ -83,12 +64,7 @@ class CategoryServiceImpl(
         input: CategoryUpdateInput,
         user: User
     ): Category {
-        val category = categoryRepository.findById(categoryId)
-            .orElseThrow { GraphQLException("Category not found") }
-
-        if (category.user.id != user.id) {
-            throw GraphQLException("You don't have permission to update this category")
-        }
+        val category = categoryRepository.findOwnedBy(categoryId, user, "Category")
 
         input.name?.let { category.name = it }
         input.color?.let { category.color = it }

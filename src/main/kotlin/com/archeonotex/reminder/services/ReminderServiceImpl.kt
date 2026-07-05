@@ -1,6 +1,7 @@
 package com.archeonotex.reminder.services
 
 import com.archeonotex.common.enums.ReminderType
+import com.archeonotex.common.extensions.findOwnedBy
 import com.archeonotex.project.repositories.ProjectRepository
 import com.archeonotex.reminder.dto.CreateReminderInput
 import com.archeonotex.reminder.dto.UpdateReminderInput
@@ -24,13 +25,7 @@ class ReminderServiceImpl(
         projectId: UUID,
         user: User
     ): List<Reminder> {
-        val project = projectRepository.findById(projectId)
-            .orElseThrow{ GraphQLException("Project not exists") }
-
-        if (project.user.id != user.id) {
-            throw GraphQLException("You don't have permission to access this project")
-        }
-
+        projectRepository.findOwnedBy(projectId, user, "Project")
         return reminderRepository.findAllByProjectId(projectId)
     }
 
@@ -38,13 +33,7 @@ class ReminderServiceImpl(
         id: UUID,
         user: User
     ): Reminder {
-        val reminder = reminderRepository.findById(id)
-            .orElseThrow { GraphQLException("Reminder not found") }
-
-        if (reminder.user.id != user.id) {
-            throw GraphQLException("You don't have permission to access this reminder")
-        }
-
+        val reminder = reminderRepository.findOwnedBy(id, user, "Reminder")
         return reminder
     }
 
@@ -52,12 +41,7 @@ class ReminderServiceImpl(
         input: CreateReminderInput,
         user: User
     ): Reminder {
-        val project = projectRepository.findById(input.projectId)
-            .orElseThrow { GraphQLException("Project not exists") }
-
-        if (project.user.id != user.id) {
-            throw GraphQLException("You don't have permission to create this reminder")
-        }
+        val project = projectRepository.findOwnedBy(input.projectId, user, "Project")
 
         val newReminder = Reminder(
             project = project,
@@ -77,12 +61,7 @@ class ReminderServiceImpl(
         input: UpdateReminderInput,
         user: User
     ): Reminder {
-        val reminder = reminderRepository.findById(id)
-            .orElseThrow { GraphQLException("Reminder not found") }
-
-        if (reminder.user.id != user.id) {
-            throw GraphQLException("You don't have permission to update this reminder")
-        }
+       val reminder = reminderRepository.findOwnedBy(id, user, "Reminder")
 
         if (reminder.type != ReminderType.CUSTOM) {
             if (input.title != null || input.description != null || input.remindAt != null) {
@@ -100,12 +79,7 @@ class ReminderServiceImpl(
     }
 
     override fun deleteReminder(id: UUID, user: User): Boolean {
-        val reminder = reminderRepository.findById(id)
-            .orElseThrow{ GraphQLException("Reminder not found") }
-
-        if (reminder.user.id != user.id) {
-            throw GraphQLException("You don't have permission to access this reminder")
-        }
+        val reminder = reminderRepository.findOwnedBy(id, user, "Reminder")
 
         if (reminder.type != ReminderType.CUSTOM) {
             throw GraphQLException("You cannot manually delete system-generated reminders. Clear the dates in the Project instead.")

@@ -17,9 +17,12 @@ type Report{
 }
 
 extend type Mutation {
-
+    createReport(projectId: UUID!): Report!
+    deleteReport(id: UUID!) : Boolean!
 }
 
 extend type Query {
-    
+    getReport(id: UUID!) : Report!
+    getReports : [Report!]
+
 }

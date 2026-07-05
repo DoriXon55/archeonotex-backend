@@ -1,5 +1,6 @@
 package com.archeonotex.category.models
 
+import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.project.models.Project
 import com.archeonotex.user.models.User
 import jakarta.persistence.Column
@@ -23,11 +24,11 @@ import java.util.UUID
 class Category(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    val id: UUID? = null,
+    override val id: UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    var user: User,
+    override var user: User,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = true)
@@ -45,4 +46,4 @@ class Category(
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     val createdAt: LocalDateTime = LocalDateTime.now()
-)
+) : Ownable

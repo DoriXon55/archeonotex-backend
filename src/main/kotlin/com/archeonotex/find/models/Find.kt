@@ -1,6 +1,7 @@
 package com.archeonotex.find.models
 
 import com.archeonotex.common.enums.SyncStatus
+import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.note.models.Note
 import com.archeonotex.project.models.Project
 import com.archeonotex.user.models.User
@@ -31,7 +32,7 @@ import java.util.UUID
 class Find(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    val id: UUID? = null,
+    override val id: UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "note_id", nullable = true)
@@ -43,7 +44,7 @@ class Find(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    var user: User,
+    override var user: User,
 
     @OneToMany(mappedBy = "find", cascade = [CascadeType.ALL], orphanRemoval = true)
     var photos: MutableList<FindPhoto> = mutableListOf(),
@@ -100,4 +101,4 @@ class Find(
     var syncStatus: SyncStatus = SyncStatus.SYNCED
 
 
-)
+) : Ownable

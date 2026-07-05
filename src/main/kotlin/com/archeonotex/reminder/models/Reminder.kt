@@ -2,6 +2,7 @@ package com.archeonotex.reminder.models
 
 import com.archeonotex.common.enums.ReminderType
 import com.archeonotex.common.enums.SyncStatus
+import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.project.models.Project
 import com.archeonotex.user.models.User
 import jakarta.persistence.Column
@@ -29,7 +30,7 @@ import java.util.UUID
 class Reminder(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    val id: UUID? = null,
+    override val id: UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
@@ -37,7 +38,7 @@ class Reminder(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    var user: User,
+    override var user: User,
 
     @Column(name = "title", nullable = false, length = 255)
     var title: String,
@@ -69,4 +70,4 @@ class Reminder(
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     var updatedAt: LocalDateTime = LocalDateTime.now()
-)
+) : Ownable

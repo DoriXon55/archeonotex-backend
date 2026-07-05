@@ -3,6 +3,7 @@ package com.archeonotex.note.models
 import com.archeonotex.category.models.Category
 import com.archeonotex.user.models.User
 import com.archeonotex.common.enums.SyncStatus
+import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.project.models.Project
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
@@ -33,7 +34,7 @@ import java.util.UUID
 class Note (
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    val id : UUID? = null,
+    override val id : UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
@@ -41,7 +42,7 @@ class Note (
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    var user: User,
+    override var user: User,
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -91,4 +92,4 @@ class Note (
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     var updatedAt: LocalDateTime = LocalDateTime.now()
-)
+) : Ownable

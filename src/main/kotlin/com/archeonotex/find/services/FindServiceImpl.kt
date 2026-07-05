@@ -1,5 +1,7 @@
 package com.archeonotex.find.services
 
+import com.archeonotex.common.extensions.findChecked
+import com.archeonotex.common.extensions.findOwnedBy
 import com.archeonotex.find.dto.AddFindPhotoInput
 import com.archeonotex.find.dto.CreateFindInput
 import com.archeonotex.find.dto.UpdateFindInput
@@ -33,23 +35,13 @@ class FindServiceImpl (
         projectId: UUID,
         user: User
     ): List<Find> {
-        val project = projectRepository.findById(projectId)
-            .orElseThrow { GraphQLException("Project not found") }
-
-        if (project.user.id != user.id) {
-            throw GraphQLException("You can't access this project")
-        }
+        projectRepository.findOwnedBy(projectId, user, "Project")
 
         return findRepository.findAllByProjectId(projectId)
     }
 
     override fun getFind(id: UUID, user: User): Find {
-        val found = findRepository.findById(id)
-            .orElseThrow{ GraphQLException("Find not found") }
-
-        if (found.user.id != user.id) {
-            throw GraphQLException("You can't access this find")
-        }
+        val found = findRepository.findOwnedBy(id, user, "Find")
         return found
     }
 
@@ -57,24 +49,14 @@ class FindServiceImpl (
         input: CreateFindInput,
         user: User
     ): Find {
-        val project = projectRepository.findById(input.projectId)
-        .orElseThrow { GraphQLException("Project not found") }
-
-        if (project.user.id != user.id) {
-            throw GraphQLException("You can't access this project")
-        }
+        val project = projectRepository.findOwnedBy(input.projectId, user, "Project")
 
         if (findRepository.existsByProjectIdAndFindNumber(input.projectId, input.findNumber)) {
             throw GraphQLException("Find with number ${input.findNumber} already exists in this project")
         }
 
         val note = input.noteId?.let { id ->
-            val foundNote = noteRepository.findById(id)
-                .orElseThrow { GraphQLException("Note not found") }
-
-            if (foundNote.user.id != user.id) {
-                throw GraphQLException("You don't have permission to use this note")
-            }
+            val foundNote = noteRepository.findOwnedBy(id, user, "Note")
             foundNote
         }
 
@@ -107,20 +89,10 @@ class FindServiceImpl (
         input: UpdateFindInput,
         user: User
     ): Find {
-        val find = findRepository.findById(id)
-            .orElseThrow { GraphQLException("Find not found") }
-
-        if (find.user.id != user.id) {
-            throw GraphQLException("You don't have permission to update this find")
-        }
+        val find = findRepository.findOwnedBy(id, user, "Find")
 
         input.noteId?.let { noteId ->
-            val note = noteRepository.findById(noteId)
-                .orElseThrow { GraphQLException("Note not found") }
-
-            if (note.user.id != user.id) {
-                throw GraphQLException("You don't have permission to use this note")
-            }
+            val note = noteRepository.findOwnedBy(input.noteId, user, "Note")
             find.note = note
         }
 
@@ -150,12 +122,7 @@ class FindServiceImpl (
     }
 
     override fun deleteFind(id: UUID, user: User): Boolean {
-        val found = findRepository.findById(id)
-            .orElseThrow { GraphQLException("Find not found") }
-
-        if (found.user.id != user.id) {
-            throw GraphQLException("You can't access this project")
-        }
+        val found = findRepository.findOwnedBy(id, user, "Find")
 
         findRepository.delete(found)
 
@@ -166,12 +133,7 @@ class FindServiceImpl (
         input: AddFindPhotoInput,
         user: User
     ): FindPhoto {
-        val find = findRepository.findById(input.findId)
-            .orElseThrow { GraphQLException("Find not found") }
-
-        if (find.user.id != user.id) {
-            throw GraphQLException("You don't have permission to add photos to this find")
-        }
+        val find = findRepository.findOwnedBy(input.findId, user, "Find")
 
         val photo = FindPhoto(
             find = find,
@@ -185,11 +147,9 @@ class FindServiceImpl (
     }
 
     override fun deletePhotoFind(id: UUID, user: User): Boolean {
-        val photo = findPhotoRepository.findById(id)
-            .orElseThrow { GraphQLException("Photo not found") }
-
-        if (photo.find.user.id != user.id) {
-            throw GraphQLException("You don't have permission to delete this photo")
+        val photo = findPhotoRepository.findChecked(id, "Photo")
+        {
+            it.find.user.id == user.id
         }
 
         findPhotoRepository.delete(photo)

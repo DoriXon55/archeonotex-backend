@@ -1,6 +1,8 @@
 package com.archeonotex.note.services
 
 import com.archeonotex.category.repositories.CategoryRepository
+import com.archeonotex.common.extensions.findChecked
+import com.archeonotex.common.extensions.findOwnedBy
 import com.archeonotex.note.dto.AddPhotoInput
 import com.archeonotex.note.dto.CreateNoteInput
 import com.archeonotex.note.dto.UpdateNoteInput
@@ -36,14 +38,7 @@ class NoteServiceImpl(
         projectId: UUID,
         user: User
     ): List<Note> {
-        val project = projectRepository.findById(projectId)
-            .orElseThrow {
-                GraphQLException("Project not found")
-            }
-
-        if (project.user.id != user.id) {
-            throw GraphQLException("You don't have permission to access this project's notes")
-        }
+        projectRepository.findOwnedBy(projectId, user, "Project")
 
         return noteRepository.findAllByProjectId(projectId)
     }
@@ -51,13 +46,7 @@ class NoteServiceImpl(
         input: CreateNoteInput,
         user: User
     ): Note {
-        val project = projectRepository.findById(input.projectId)
-            .orElseThrow { GraphQLException("Project not found") }
-
-        if (project.user.id != user.id ) {
-            throw GraphQLException("You don't have permission to add notes to this project")
-        }
-
+        val project = projectRepository.findOwnedBy(input.projectId, user, "Project")
         val categories = categoryRepository.findAllById(input.categoryIds).toMutableSet()
 
         val createNote = Note(
@@ -79,12 +68,7 @@ class NoteServiceImpl(
     }
 
     override fun deleteNote(id: UUID, user: User): Boolean {
-        val note = noteRepository.findById(id)
-            .orElseThrow { GraphQLException("Note not found") }
-
-        if (note.user.id != user.id) {
-            throw GraphQLException("You don't have permission to delete notes")
-        }
+        val note = noteRepository.findOwnedBy(id, user, "Note")
 
         noteRepository.delete(note)
         return true
@@ -95,12 +79,7 @@ class NoteServiceImpl(
         input: UpdateNoteInput,
         user: User
     ): Note {
-        val note = noteRepository.findById(id)
-        .orElseThrow { GraphQLException("Note not found") }
-
-        if (note.user.id != user.id) {
-            throw GraphQLException("You don't have permission to update notes")
-        }
+        val note = noteRepository.findOwnedBy(id, user, "Note")
 
         input.title?.let { note.title = it }
         input.content?.let { note.content = it }
@@ -108,9 +87,8 @@ class NoteServiceImpl(
         input.longitude?.let { note.longitude = it }
         input.altitude?.let { note.altitude = it }
         input.recordedAt?.let { note.recordedAt = it }
-        input.recordedAt ?: note.recordedAt
-        input.aiDescription?.let { note.aiDescription = it }
-        input.aiAnalyzedAt?.let { note.aiAnalyzedAt = it }
+        input.recordedAt?.let { note.recordedAt = it }
+
 
         input.categoryIds?.let  { ids ->
             note.categories = categoryRepository.findAllById(ids).toMutableSet()
@@ -124,13 +102,7 @@ class NoteServiceImpl(
         input: AddPhotoInput,
         user: User
     ): NotePhoto {
-        val note = noteRepository.findById(input.noteId)
-            .orElseThrow { GraphQLException("Note not found") }
-
-        if(note.user.id != user.id)
-        {
-            throw GraphQLException("You don't have permission to add photo to this note")
-        }
+        val note = noteRepository.findOwnedBy(input.noteId, user, "Note")
 
         val photo = NotePhoto(
             note = note,
@@ -145,11 +117,9 @@ class NoteServiceImpl(
     }
 
     override fun deletePhoto(id: UUID, user: User): Boolean {
-        val photo = notePhotoRepository.findById(id)
-            .orElseThrow { GraphQLException("Photo not found") }
-
-        if (photo.note.user.id != user.id) {
-            throw GraphQLException("You don't have permission to delete this photo")
+        val photo = notePhotoRepository.findChecked(id, "Photo")
+        {
+            it.note.user.id == user.id
         }
 
         notePhotoRepository.delete(photo)

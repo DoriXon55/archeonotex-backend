@@ -1,6 +1,7 @@
 package com.archeonotex.project.models
 
 import com.archeonotex.common.enums.SyncStatus
+import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.user.models.User
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -22,14 +23,14 @@ import java.util.UUID
 
 @Entity
 @Table(name = "projects")
-class Project (
+class Project(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    val id : UUID? = null,
+    override val id : UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    var user: User,
+    override var user: User,
 
     @Column(name = "name", nullable = false, length = 255)
     var name: String,
@@ -76,4 +77,4 @@ class Project (
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     var updatedAt: LocalDateTime = LocalDateTime.now()
-)
+) : Ownable
