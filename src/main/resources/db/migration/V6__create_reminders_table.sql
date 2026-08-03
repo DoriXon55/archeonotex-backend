@@ -10,6 +10,7 @@ CREATE TABLE reminders
     days_before        integer      NULL, -- how many days before user want his reminder
     is_dismissed       boolean      not null default false,
     sync_status        varchar(10)  NOT NULL DEFAULT 'SYNCED',
+    deleted_at         timestamp    null,
     created_at         timestamp    not null default now(),
     updated_at         timestamp    not null default now(),
 

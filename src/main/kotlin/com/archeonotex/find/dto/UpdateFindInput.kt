@@ -16,7 +16,5 @@ data class UpdateFindInput(
     val depth: BigDecimal?,
     val latitude: BigDecimal?,
     val longitude: BigDecimal?,
-    val aiDescription: String?,
-    val aiAnalyzedAt: LocalDateTime?,
     val recordedAt: LocalDateTime?,
 )

@@ -76,8 +76,6 @@ class FindServiceImpl (
             depth = input.depth,
             latitude = input.latitude,
             longitude = input.longitude,
-            aiDescription = input.aiDescription,
-            aiAnalyzedAt = input.aiAnalyzedAt,
             recordedAt = input.recordedAt,
         )
 
@@ -114,8 +112,6 @@ class FindServiceImpl (
         input.depth?.let { find.depth = it }
         input.latitude?.let { find.latitude = it }
         input.longitude?.let { find.longitude = it }
-        input.aiDescription?.let { find.aiDescription = it }
-        input.aiAnalyzedAt?.let { find.aiAnalyzedAt = it }
         input.recordedAt?.let { find.recordedAt = it }
 
         return findRepository.save(find)

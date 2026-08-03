@@ -7,7 +7,12 @@ CREATE TABLE find_photos
     file_size   BIGINT       NOT NULL,
     mime_type   VARCHAR(100) NOT NULL,
     sort_order  INTEGER      NOT NULL DEFAULT 0,
+    sync_status varchar(10)  not null default 'SYNCED',
+    deleted_at  timestamp    null,
     created_at  TIMESTAMP    NOT NULL DEFAULT NOW()
+
+    CONSTRAINT chk_categories_sync_status
+        CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
 CREATE INDEX idx_find_photos_find_id

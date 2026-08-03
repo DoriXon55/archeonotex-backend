@@ -18,6 +18,7 @@ CREATE TABLE finds
     created_at      TIMESTAMP      NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMP      NOT NULL DEFAULT NOW(),
     sync_status     VARCHAR(10)    NOT NULL DEFAULT 'SYNCED',
+    deleted_at      TIMESTAMP      NULL,
 
     CONSTRAINT uq_finds_number_per_project
         UNIQUE (project_id, find_number),

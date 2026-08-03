@@ -14,6 +14,7 @@ CREATE TABLE projects
     location_name     VARCHAR(255)   NULL,
     is_archived       BOOLEAN        NOT NULL DEFAULT FALSE,
     sync_status  varchar(10) NOT NULL DEFAULT 'SYNCED',
+    deleted_at TIMESTAMP NULL,
     created_at        TIMESTAMP      NOT NULL DEFAULT NOW(),
     updated_at        TIMESTAMP      NOT NULL DEFAULT NOW(),
 

@@ -12,7 +12,6 @@ import com.archeonotex.note.repositories.NotePhotoRepository
 import com.archeonotex.note.repositories.NoteRepository
 import com.archeonotex.project.repositories.ProjectRepository
 import com.archeonotex.user.models.User
-import graphql.GraphQLException
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
@@ -60,8 +59,6 @@ class NoteServiceImpl(
             longitude = input.longitude,
             altitude = input.altitude,
             recordedAt = input.recordedAt ?: LocalDateTime.now(),
-            aiDescription = input.aiDescription,
-            aiAnalyzedAt = input.aiAnalyzedAt,
         )
 
         return noteRepository.save(createNote)
@@ -86,7 +83,6 @@ class NoteServiceImpl(
         input.latitude?.let { note.latitude = it }
         input.longitude?.let { note.longitude = it }
         input.altitude?.let { note.altitude = it }
-        input.recordedAt?.let { note.recordedAt = it }
         input.recordedAt?.let { note.recordedAt = it }
 
 

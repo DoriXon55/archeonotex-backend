@@ -14,6 +14,8 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.SQLDelete
+import org.hibernate.annotations.SQLRestriction
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate
 import java.math.BigDecimal
@@ -23,6 +25,8 @@ import java.util.UUID
 
 @Entity
 @Table(name = "projects")
+@SQLDelete(sql = "UPDATE projects SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 class Project(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -66,8 +70,11 @@ class Project(
     var isArchived: Boolean = false,
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "sync_status", length = 10)
+    @Column(name = "sync_status", length = 10, nullable = false)
     var syncStatus: SyncStatus = SyncStatus.SYNCED,
+
+    @Column(name = "deleted_at")
+    var deletedAt: LocalDateTime? = null,
 
 
     @CreatedDate

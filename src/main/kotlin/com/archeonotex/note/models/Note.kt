@@ -21,6 +21,8 @@ import jakarta.persistence.ManyToMany
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
+import org.hibernate.annotations.SQLDelete
+import org.hibernate.annotations.SQLRestriction
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.math.BigDecimal
@@ -30,6 +32,8 @@ import java.util.UUID
 
 @Entity
 @Table(name = "notes")
+@SQLDelete(sql = "UPDATE notes SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 @EntityListeners(AuditingEntityListener::class)
 class Note (
     @Id
@@ -74,15 +78,14 @@ class Note (
     @Column(name = "recorded_at", nullable = false)
     var recordedAt: LocalDateTime?,
 
-    @Column(name = "ai_description", columnDefinition = "TEXT")
-    var aiDescription: String?,
 
-    @Column(name = "ai_analyzed_at")
-    var aiAnalyzedAt: LocalDateTime?,
 
     @Enumerated(EnumType.STRING)
     @Column(name = "sync_status", nullable = false, length = 10)
     var syncStatus : SyncStatus = SyncStatus.SYNCED,
+
+    @Column(name = "deleted_at")
+    var deletedAt: LocalDateTime? = null,
 
 
     @LastModifiedDate

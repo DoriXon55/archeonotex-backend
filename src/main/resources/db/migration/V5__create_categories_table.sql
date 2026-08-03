@@ -6,7 +6,13 @@ CREATE TABLE categories
     name       varchar(100) not null,
     color      varchar(7)   null, -- for HEX colors
     icon       varchar(50)  null, -- icon name
+    sync_status        varchar(10)  NOT NULL DEFAULT 'SYNCED',
+    deleted_at         timestamp    null,
     created_at timestamp    not null default now()
+
+
+    CONSTRAINT chk_categories_sync_status
+    CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
 CREATE INDEX idx_categories_user_id

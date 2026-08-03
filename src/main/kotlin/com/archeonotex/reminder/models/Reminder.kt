@@ -17,6 +17,8 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.SQLDelete
+import org.hibernate.annotations.SQLRestriction
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
@@ -26,6 +28,8 @@ import java.util.UUID
 
 @Entity
 @Table(name = "reminders")
+@SQLDelete(sql = "UPDATE reminders SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 @EntityListeners(AuditingEntityListener::class)
 class Reminder(
     @Id
@@ -62,6 +66,9 @@ class Reminder(
     @Enumerated(EnumType.STRING)
     @Column(name = "sync_status", nullable = false, length = 10)
     var syncStatus: SyncStatus = SyncStatus.SYNCED,
+
+    @Column(name = "deleted_at")
+    var deletedAt: LocalDateTime? = null,
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)

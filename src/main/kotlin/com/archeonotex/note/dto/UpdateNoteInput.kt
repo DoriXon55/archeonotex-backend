@@ -12,6 +12,5 @@ data class UpdateNoteInput(
     val altitude: BigDecimal?,
     val longitude: BigDecimal?,
     val recordedAt: LocalDateTime?,
-    val aiDescription: String?,
-    val aiAnalyzedAt: LocalDateTime?
+
 )

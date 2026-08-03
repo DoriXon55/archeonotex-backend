@@ -7,11 +7,10 @@ CREATE TABLE notes
     content        text           null,
     latitude       decimal(10, 8) null,
     longitude      decimal(11, 8) null,
-    altitude       decimal(8, 2)  null,     -- height in npm, needed in archeology
-    recorded_at    timestamp      not null, -- when note was really created
-    ai_description text           null,     -- AI analyze result
-    ai_analyzed_at timestamp      null,
+    altitude       decimal(8, 2)  null,
+    recorded_at    timestamp      not null,
     sync_status  varchar(10) NOT NULL DEFAULT 'SYNCED',
+    deleted_at TIMESTAMP NULL,
     created_at     TIMESTAMP      NOT NULL DEFAULT NOW(),
     updated_at     TIMESTAMP      NOT NULL DEFAULT NOW(),
 

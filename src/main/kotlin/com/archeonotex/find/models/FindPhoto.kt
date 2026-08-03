@@ -1,6 +1,9 @@
 package com.archeonotex.find.models
 
+import com.archeonotex.common.enums.SyncStatus
 import jakarta.persistence.*
+import org.hibernate.annotations.SQLDelete
+import org.hibernate.annotations.SQLRestriction
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.LocalDateTime
@@ -8,6 +11,8 @@ import java.util.UUID
 
 @Entity
 @Table(name = "find_photos")
+@SQLDelete(sql = "UPDATE find_photos SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 @EntityListeners(AuditingEntityListener::class)
 class FindPhoto(
     @Id
@@ -32,6 +37,13 @@ class FindPhoto(
 
     @Column(name = "sort_order", nullable = false)
     var sortOrder: Int = 0,
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sync_status", nullable = false)
+    var syncStatus: SyncStatus = SyncStatus.SYNCED,
+
+    @Column(name = "deleted_at")
+    var deletedAt: LocalDateTime? = null,
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)

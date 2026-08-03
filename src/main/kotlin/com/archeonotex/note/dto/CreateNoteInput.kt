@@ -13,6 +13,5 @@ data class CreateNoteInput(
     val altitude: BigDecimal?,
     val longitude: BigDecimal?,
     val recordedAt: LocalDateTime?,
-    val aiDescription: String?,
-    val aiAnalyzedAt: LocalDateTime?,
+
 )
