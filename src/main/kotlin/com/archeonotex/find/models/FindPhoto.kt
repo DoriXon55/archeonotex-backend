@@ -1,13 +1,11 @@
 package com.archeonotex.find.models
 
-import com.archeonotex.common.enums.SyncStatus
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLDelete
 import org.hibernate.annotations.SQLRestriction
-import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
-import java.time.LocalDateTime
 import java.util.UUID
+import java.time.Instant
 
 @Entity
 @Table(name = "find_photos")
@@ -23,7 +21,7 @@ class FindPhoto(
     @JoinColumn(name = "find_id", nullable = false)
     var find: Find,
 
-    @Column(name = "fileId", nullable = false, length = 500)
+    @Column(name = "file_id", nullable = false, length = 500)
     var fileId: String,
 
     @Column(name = "file_name", nullable = false, length = 255)
@@ -38,14 +36,13 @@ class FindPhoto(
     @Column(name = "sort_order", nullable = false)
     var sortOrder: Int = 0,
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "sync_status", nullable = false)
-    var syncStatus: SyncStatus = SyncStatus.SYNCED,
+    @Version
+    @Column(name = "version", nullable = false)
+    var version: Int = 0,
 
     @Column(name = "deleted_at")
-    var deletedAt: LocalDateTime? = null,
+    var deletedAt: Instant? = null,
 
-    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
-    var createdAt: LocalDateTime = LocalDateTime.now()
+    var createdAt: Instant
 )

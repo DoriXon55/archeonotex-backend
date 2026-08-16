@@ -1,7 +1,6 @@
 package com.archeonotex.project.services
 
 import com.archeonotex.common.enums.ReminderType
-import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.project.dto.CreateProjectInput
 import com.archeonotex.project.dto.UpdateProjectInput
 import com.archeonotex.project.models.Project

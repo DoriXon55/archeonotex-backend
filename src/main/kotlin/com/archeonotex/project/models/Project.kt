@@ -1,24 +1,20 @@
 package com.archeonotex.project.models
 
-import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.user.models.User
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import jakarta.persistence.Version
 import org.hibernate.annotations.SQLDelete
 import org.hibernate.annotations.SQLRestriction
-import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
@@ -28,9 +24,7 @@ import java.util.UUID
 @SQLDelete(sql = "UPDATE projects SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
 @SQLRestriction("deleted_at IS NULL")
 class Project(
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    override val id : UUID? = null,
+    @Id override val id : UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -69,19 +63,19 @@ class Project(
     @Column(name = "is_archived")
     var isArchived: Boolean = false,
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "sync_status", length = 10, nullable = false)
-    var syncStatus: SyncStatus = SyncStatus.SYNCED,
+
+    @Version
+    @Column(name = "version", nullable = false)
+    var version: Int = 0,
 
     @Column(name = "deleted_at")
     var deletedAt: LocalDateTime? = null,
 
 
-    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
-    var createdAt: LocalDateTime = LocalDateTime.now(),
+    var createdAt: Instant,
 
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
-    var updatedAt: LocalDateTime = LocalDateTime.now()
+    var updatedAt: Instant = Instant.now(),
 ) : Ownable

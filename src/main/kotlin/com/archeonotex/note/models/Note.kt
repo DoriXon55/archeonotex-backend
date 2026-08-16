@@ -2,18 +2,13 @@ package com.archeonotex.note.models
 
 import com.archeonotex.category.models.Category
 import com.archeonotex.user.models.User
-import com.archeonotex.common.enums.SyncStatus
 import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.project.models.Project
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EntityListeners
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.JoinTable
@@ -21,6 +16,7 @@ import jakarta.persistence.ManyToMany
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
+import jakarta.persistence.Version
 import org.hibernate.annotations.SQLDelete
 import org.hibernate.annotations.SQLRestriction
 import org.springframework.data.annotation.LastModifiedDate
@@ -28,6 +24,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.UUID
+import java.time.Instant
 
 
 @Entity
@@ -36,9 +33,7 @@ import java.util.UUID
 @SQLRestriction("deleted_at IS NULL")
 @EntityListeners(AuditingEntityListener::class)
 class Note (
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    override val id : UUID? = null,
+    @Id override val id : UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
@@ -79,20 +74,18 @@ class Note (
     var recordedAt: LocalDateTime?,
 
 
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "sync_status", nullable = false, length = 10)
-    var syncStatus : SyncStatus = SyncStatus.SYNCED,
+    @Version
+    @Column(name = "version", nullable = false)
+    var version: Int = 0,
 
     @Column(name = "deleted_at")
     var deletedAt: LocalDateTime? = null,
 
 
-    @LastModifiedDate
     @Column(name = "created_at", nullable = false, updatable = false)
-    val createdAt: LocalDateTime = LocalDateTime.now(),
+    val createdAt: Instant,
 
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
-    var updatedAt: LocalDateTime = LocalDateTime.now()
+    var updatedAt: Instant
 ) : Ownable

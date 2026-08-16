@@ -79,6 +79,17 @@ input SyncNoteInput{
     deletedAt: DateTime
 }
 
+input SyncNotePhotoInput{
+    id: UUID!
+    noteId: UUID!
+    storageKey: String!
+    fileName: String!
+    fileSize: Long!
+    mimeType: String!
+    version: Int!
+    deletedAt: DateTime
+}
+
 
 
 extend type Query {
@@ -94,5 +105,6 @@ extend type Mutation {
 
 
     addPhotoToNote(input: AddPhotoInput!): NotePhoto!
+    syncNotePhoto(input: SyncNotePhotoInput!) : NotePhoto!
     deletePhoto(id: UUID!): Boolean!
 }
