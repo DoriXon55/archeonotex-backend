@@ -13,14 +13,18 @@ type Reminder {
     remindAt: Date!
     daysBefore: Int!
     isDismissed: Boolean!
+    version: Int!
     createdAt: DateTime!
     updatedAt: DateTime!
+    deletedAt: DateTime
 }
 
 input CreateReminderInput {
+    id: UUID!
     projectId: UUID!
     title: String!
     description: String
+    daysBefore: Int!
     remindAt: Date!
 }
 
@@ -29,6 +33,19 @@ input UpdateReminderInput {
     description: String
     remindAt: Date
     isDismissed: Boolean
+    version: Int!
+
+}
+
+input SyncReminderInput {
+    id: UUID!
+    projectId: UUID!
+    title: String!
+    description: String
+    daysBefore: Int!
+    remindAt: Date!
+    version: Int!
+    deletedAt: DateTime
 }
 
 extend type Query {
@@ -39,5 +56,6 @@ extend type Query {
 extend type Mutation {
     createReminder(input: CreateReminderInput!) : Reminder!
     updateReminder(id: UUID!, input: UpdateReminderInput!) : Reminder!
-    deleteReminder(id: UUID!) : Boolean!
+    syncReminder(input: SyncReminderInput!) : Reminder!
+    deleteReminder(id: UUID!, version: Int!) : Boolean!
 }

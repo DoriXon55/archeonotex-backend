@@ -13,13 +13,11 @@ CREATE TABLE projects
     longitude         DECIMAL(11, 8) NULL,
     location_name     VARCHAR(255)   NULL,
     is_archived       BOOLEAN        NOT NULL DEFAULT FALSE,
-    sync_status  varchar(10) NOT NULL DEFAULT 'SYNCED',
-    deleted_at TIMESTAMP NULL,
-    created_at        TIMESTAMP      NOT NULL DEFAULT NOW(),
-    updated_at        TIMESTAMP      NOT NULL DEFAULT NOW(),
+    version           INTEGER        NOT NULL,
+    deleted_at        TIMESTAMPTZ      NULL,
+    created_at        TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
+    updated_at        TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT chk_sync_status
-        CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
 CREATE INDEX idx_projects_user_id

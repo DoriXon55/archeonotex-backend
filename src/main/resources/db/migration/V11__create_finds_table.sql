@@ -14,16 +14,14 @@ CREATE TABLE finds
     depth           DECIMAL(6, 2)  NULL,
     latitude        DECIMAL(10, 8) NULL,
     longitude       DECIMAL(11, 8) NULL,
-    recorded_at     TIMESTAMP      NOT NULL,
-    created_at      TIMESTAMP      NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMP      NOT NULL DEFAULT NOW(),
-    sync_status     VARCHAR(10)    NOT NULL DEFAULT 'SYNCED',
-    deleted_at      TIMESTAMP      NULL,
+    recorded_at     TIMESTAMPTZ      NOT NULL,
+    created_at      TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
+    version         INTEGER        NOT NULL,
+    deleted_at      TIMESTAMPTZ      NULL,
 
     CONSTRAINT uq_finds_number_per_project
         UNIQUE (project_id, find_number),
-    CONSTRAINT chk_finds_sync_status
-        CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
 CREATE INDEX idx_finds_project_id ON finds (project_id);

@@ -30,6 +30,7 @@ class ReportServiceImpl(private val reportRepository: ReportRepository,
 
         val saved = reportRepository.save(report)
 
+
         // TODO: wywołanie generowania DOCX asynchronicznie
 
         return saved

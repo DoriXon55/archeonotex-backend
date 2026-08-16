@@ -16,11 +16,11 @@ type Find {
     depth: BigDecimal
     latitude: BigDecimal
     longitude: BigDecimal
-    aiDescription: String
-    aiAnalyzedAt: DateTime
-    recorderAt: DateTime!
+    version: Int!
+    recordedAt: DateTime!
     createdAt: DateTime!
     updatedAt: DateTime!
+    deletedAt: DateTime
 }
 
 type FindPhoto{
@@ -32,9 +32,12 @@ type FindPhoto{
     mimeType: String!
     sortOrder: Int!
     createdAt: DateTime!
+    deletedAt: DateTime
+    version: Int!
 }
 
 input CreateFindInput {
+    id: UUID!
     projectId: UUID!
     noteId: UUID
     findNumber: String!
@@ -47,8 +50,6 @@ input CreateFindInput {
     depth: BigDecimal
     latitude: BigDecimal
     longitude: BigDecimal
-    aiDescription: String
-    aiAnalyzedAt: DateTime
     recordedAt: DateTime!
 }
 
@@ -64,18 +65,53 @@ input UpdateFindInput {
     depth: BigDecimal
     latitude: BigDecimal
     longitude: BigDecimal
-    aiDescription: String
-    aiAnalyzedAt: DateTime
     recordedAt: DateTime
+    version: Int!
+
 }
 
 input AddFindPhotoInput {
+    id: UUID!
     findId: UUID!
     storageKey: String!
     fileName: String!
     fileSize: Long!
     mimeType: String!
 }
+
+
+
+input SyncFindInput{
+    id: UUID!
+    projectId: UUID!
+    userId: UUID!
+    findNumber: String!
+    name: String!
+    material: String
+    dimensions: String
+    weight: BigDecimal
+    conditionState: String
+    context: String
+    depth: BigDecimal
+    latitude: BigDecimal
+    longitude: BigDecimal
+    recordedAt: DateTime!
+    version: Int!
+    deletedAt: DateTime
+}
+
+input SyncFindPhotoInput {
+    id: UUID!
+    findId: UUID!
+    storageKey: String!
+    fileName: String!
+    fileSize: Long!
+    mimeType: String!
+    version: Int!
+    deletedAt: DateTime
+}
+
+
 
 extend type Query {
     getFindsForProject(projectId: UUID!) : [Find!]
@@ -85,8 +121,10 @@ extend type Query {
 extend type Mutation {
     createFind(input: CreateFindInput!) : Find!
     updateFind(id: UUID!, input: UpdateFindInput!) : Find!
-    deleteFind(id: UUID!) : Boolean!
+    syncFind(input: SyncFindInput!) : Find!
+    deleteFind(id: UUID!, version: Int!) : Boolean!
 
     addPhotoToFind(input: AddFindPhotoInput!) : FindPhoto!
+    syncPhotoFind(input: SyncFindPhotoInput!) : FindPhoto!
     deletePhotoFind(id: UUID!) : Boolean!
 }

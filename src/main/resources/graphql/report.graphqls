@@ -14,11 +14,24 @@ type Report{
     status: ReportStatus
     generatedAt: DateTime
     updatedAt: DateTime
+    deletedAt: DateTime
+    version: Int!
 }
 
+input SyncReportInput{
+    id: UUID!
+    projectId: UUID!
+    title: String
+    fileKey: String!,
+    status: ReportStatus,
+    generatedAt: DateTime!
+    version: Int!
+}
+
+
 extend type Mutation {
-    createReport(projectId: UUID!): Report!
-    deleteReport(id: UUID!) : Boolean!
+    syncReport(input: SyncReportInput!) : Report!
+    deleteReport(id: UUID!, version: Int!) : Boolean!
 }
 
 extend type Query {

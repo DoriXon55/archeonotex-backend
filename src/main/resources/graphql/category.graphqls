@@ -7,9 +7,12 @@ type Category {
     color: String
     icon: String
     createdAt: DateTime!
+    deletedAt: DateTime
+    version: Int!
 }
 
 input CategoryCreateInput {
+    id: UUID!
     projectId: UUID!
     name: String!
     color: String
@@ -19,6 +22,17 @@ input CategoryUpdateInput {
     name: String
     color: String
     icon: String
+    version: Int!
+}
+
+input SyncCategoryInput{
+    id: UUID!
+    projectId: UUID!
+    name: String!
+    color: String
+    icon: String
+    version: Int!
+    deletedAt: DateTime
 }
 
 extend type Query {
@@ -27,6 +41,7 @@ extend type Query {
 
 extend type Mutation {
     createCategory(input: CategoryCreateInput!): Category!
-    deleteCategory(id: UUID!): Boolean!
+    deleteCategory(id: UUID!, version: Int!): Boolean!
     updateCategory(id: UUID!, input: CategoryUpdateInput!): Category!
+    syncCategory(input: SyncCategoryInput!) : Category!
 }

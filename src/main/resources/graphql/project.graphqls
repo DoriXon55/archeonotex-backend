@@ -10,25 +10,28 @@ type Project{
     description: String
     azpNumber: String
     permitNumber: String
-    permitIssuedAt: String
-    permitExpiresAt: String
-    reportDeadlineAt: String
+    permitIssuedAt: Date
+    permitExpiresAt: Date
+    reportDeadlineAt: Date
     latitude: BigDecimal
     longitude: BigDecimal
     locationName: String
     isArchived: Boolean
+    version: Int!
     createdAt: DateTime
     updatedAt: DateTime
+    deletedAt: DateTime
 }
 
 input CreateProjectInput {
+    id: UUID!
     name: String!
     description: String
     azpNumber: String
     permitNumber: String
-    permitIssuedAt: String
-    permitExpiresAt: String
-    reportDeadlineAt: String
+    permitIssuedAt: Date
+    permitExpiresAt: Date
+    reportDeadlineAt: Date
     latitude: BigDecimal
     longitude: BigDecimal
     locationName: String
@@ -39,13 +42,34 @@ input UpdateProjectInput {
     description: String
     azpNumber: String
     permitNumber: String
-    permitIssuedAt: String
-    permitExpiresAt: String
-    reportDeadlineAt: String
+    permitIssuedAt: Date
+    permitExpiresAt: Date
+    reportDeadlineAt: Date
     latitude: BigDecimal
     longitude: BigDecimal
     locationName: String
+    version: Int!
+
 }
+
+
+
+input SyncProjectInput {
+    id: UUID!
+    name: String!
+    description: String
+    azpNumber: String
+    permitNumber: String
+    permitIssuedAt: Date
+    permitExpiresAt: Date
+    reportDeadlineAt: Date
+    latitude: BigDecimal
+    longitude: BigDecimal
+    locationName: String
+    version: Int!
+    deletedAt: DateTime
+}
+
 
 extend type Query {
     findAllByUserId: [Project!]!
@@ -55,5 +79,6 @@ extend type Query {
 extend type Mutation {
     createProject(input: CreateProjectInput!): Project!
     updateProject(id: UUID!, input: UpdateProjectInput!): Project!
-    deleteProject(id: UUID!): Boolean!
+    syncProject(input: SyncProjectInput!) : Project!
+    deleteProject(id: UUID!, version: Int!): Boolean!
 }

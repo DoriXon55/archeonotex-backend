@@ -8,17 +8,15 @@ CREATE TABLE notes
     latitude       decimal(10, 8) null,
     longitude      decimal(11, 8) null,
     altitude       decimal(8, 2)  null,
-    recorded_at    timestamp      not null,
-    sync_status  varchar(10) NOT NULL DEFAULT 'SYNCED',
-    deleted_at TIMESTAMP NULL,
-    created_at     TIMESTAMP      NOT NULL DEFAULT NOW(),
-    updated_at     TIMESTAMP      NOT NULL DEFAULT NOW(),
+    recorded_at    TIMESTAMPTZ      not null,
+    version        INTEGER        NOT NULL,
+    deleted_at     TIMESTAMPTZ      NULL,
+    created_at     TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
+    updated_at     TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
 
     CONSTRAINT chk_notes_recorded_at_not_future
         CHECK ( recorded_at <= NOW() ),
 
-            CONSTRAINT chk_sync_status
-            CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
 );
 
 CREATE INDEX idx_notes_project_id

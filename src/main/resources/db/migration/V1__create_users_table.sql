@@ -7,8 +7,8 @@ CREATE TABLE users
     provider      VARCHAR(10)  NOT NULL DEFAULT 'LOCAL',
     provider_id   VARCHAR(255) NULL,
     subscription  VARCHAR(10)  NOT NULL DEFAULT 'FREE',
-    created_at    TIMESTAMP    NOT NULL DEFAULT NOW(),
-    updated_at    TIMESTAMP    NOT NULL DEFAULT NOW(),
+    created_at    TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
 
     CONSTRAINT uq_users_email UNIQUE (email),
     CONSTRAINT chk_users_provider

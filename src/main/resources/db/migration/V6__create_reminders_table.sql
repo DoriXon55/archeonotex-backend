@@ -9,15 +9,14 @@ CREATE TABLE reminders
     remind_at          date         not null, -- remind date
     days_before        integer      NULL, -- how many days before user want his reminder
     is_dismissed       boolean      not null default false,
-    sync_status        varchar(10)  NOT NULL DEFAULT 'SYNCED',
-    deleted_at         timestamp    null,
-    created_at         timestamp    not null default now(),
-    updated_at         timestamp    not null default now(),
+    version        INTEGER      NOT NULL,
+    deleted_at         TIMESTAMPTZ    null,
+    created_at         TIMESTAMPTZ    not null default now(),
+    updated_at         TIMESTAMPTZ    not null default now(),
 
     CONSTRAINT chk_reminders_type
         CHECK (type IN ('PERMIT_EXPIRY', 'REPORT_DEADLINE', 'CUSTOM')),
-    CONSTRAINT chk_sync_status
-        CHECK (sync_status IN ('SYNCED', 'PENDING', 'CONFLICT'))
+
 );
 
 CREATE INDEX idx_reminders_remind_at

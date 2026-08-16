@@ -6,9 +6,9 @@ CREATE TABLE reports
     title        varchar(255) not null,
     file_key     varchar(500) null, -- PDF generated key in R2 for ex.
     status       varchar(10)  not null default 'DRAFT',
-    generated_at timestamp    null,
-    created_at   timestamp    not null default now(),
-    updated_at   timestamp    not null default now(),
+    generated_at TIMESTAMPTZ    null,
+    created_at   TIMESTAMPTZ    not null default now(),
+    updated_at   TIMESTAMPTZ    not null default now(),
 
 
     CONSTRAINT chk_reports_status
