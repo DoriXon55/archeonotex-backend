@@ -1,4 +1,4 @@
-package com.archeonotex.find.models
+package com.archeonotex.artifacts.models
 
 import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.note.models.Note
@@ -28,7 +28,7 @@ import java.time.Instant
 @SQLDelete(sql = "UPDATE finds SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
 @SQLRestriction("deleted_at IS NULL")
 @EntityListeners(AuditingEntityListener::class)
-class Find(
+class Artifact(
     @Id
     override val id: UUID? = null,
 
@@ -45,7 +45,7 @@ class Find(
     override var user: User,
 
     @OneToMany(mappedBy = "find", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var photos: MutableList<FindPhoto> = mutableListOf(),
+    var photos: MutableList<ArtifactPhoto> = mutableListOf(),
 
     @Column(name = "find_number", nullable = false, length = 50)
     var findNumber: String,
@@ -82,7 +82,7 @@ class Find(
     var recordedAt: Instant,
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    val createdAt: Instant,
+    val createdAt: Instant = Instant.now(),
 
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)

@@ -1,14 +1,14 @@
-package com.archeonotex.find.services
+package com.archeonotex.artifacts.services
 
 import com.archeonotex.common.extensions.findChecked
 import com.archeonotex.common.extensions.findOwnedBy
-import com.archeonotex.find.dto.AddFindPhotoInput
-import com.archeonotex.find.dto.CreateFindInput
-import com.archeonotex.find.dto.UpdateFindInput
-import com.archeonotex.find.models.Find
-import com.archeonotex.find.models.FindPhoto
-import com.archeonotex.find.repositories.FindPhotoRepository
-import com.archeonotex.find.repositories.FindRepository
+import com.archeonotex.artifacts.dto.AddArtifactPhotoInput
+import com.archeonotex.artifacts.dto.CreateArtifactInput
+import com.archeonotex.artifacts.dto.UpdateArtifactInput
+import com.archeonotex.artifacts.models.Artifact
+import com.archeonotex.artifacts.models.ArtifactPhoto
+import com.archeonotex.artifacts.repositories.ArtifactPhotoRepository
+import com.archeonotex.artifacts.repositories.ArtifactRepository
 import com.archeonotex.note.repositories.NoteRepository
 import com.archeonotex.project.repositories.ProjectRepository
 import com.archeonotex.user.models.User
@@ -19,36 +19,36 @@ import java.util.UUID
 
 
 /**
- * Implementation of [FindService].
+ * Implementation of [ArtifactService].
  * Interacts with repositories to manage finds, handling authorization
  * and optional relations (like nullable notes).
  */
 @Service
 @Transactional
-class FindServiceImpl (
-    private val findPhotoRepository: FindPhotoRepository,
-    private val findRepository: FindRepository,
+class ArtifactServiceImpl (
+    private val artifactPhotoRepository: ArtifactPhotoRepository,
+    private val findRepository: ArtifactRepository,
     private val projectRepository: ProjectRepository,
     private val noteRepository: NoteRepository
-) : FindService {
-    override fun getFindsForProject(
+) : ArtifactService {
+    override fun getArtifactsForProject(
         projectId: UUID,
         user: User
-    ): List<Find> {
+    ): List<Artifact> {
         projectRepository.findOwnedBy(projectId, user, "Project")
 
         return findRepository.findAllByProjectId(projectId)
     }
 
-    override fun getFind(id: UUID, user: User): Find {
+    override fun getArtifact(id: UUID, user: User): Artifact {
         val found = findRepository.findOwnedBy(id, user, "Find")
         return found
     }
 
-    override fun createFind(
-        input: CreateFindInput,
+    override fun createArtifact(
+        input: CreateArtifactInput,
         user: User
-    ): Find {
+    ): Artifact {
         val project = projectRepository.findOwnedBy(input.projectId, user, "Project")
 
         if (findRepository.existsByProjectIdAndFindNumber(input.projectId, input.findNumber)) {
@@ -61,7 +61,7 @@ class FindServiceImpl (
         }
 
 
-        val newFind = Find(
+        val newArtifact = Artifact(
             note = note,
             project = project,
             user = user,
@@ -76,17 +76,19 @@ class FindServiceImpl (
             depth = input.depth,
             latitude = input.latitude,
             longitude = input.longitude,
+            createdAt = input.createdAt,
             recordedAt = input.recordedAt,
+
         )
 
-        return findRepository.save(newFind)
+        return findRepository.save(newArtifact)
     }
 
-    override fun updateFind(
+    override fun updateArtifact(
         id: UUID,
-        input: UpdateFindInput,
+        input: UpdateArtifactInput,
         user: User
-    ): Find {
+    ): Artifact {
         val find = findRepository.findOwnedBy(id, user, "Find")
 
         input.noteId?.let { noteId ->
@@ -117,7 +119,7 @@ class FindServiceImpl (
         return findRepository.save(find)
     }
 
-    override fun deleteFind(id: UUID, user: User): Boolean {
+    override fun deleteArtifact(id: UUID, user: User): Boolean {
         val found = findRepository.findOwnedBy(id, user, "Find")
 
         findRepository.delete(found)
@@ -125,30 +127,31 @@ class FindServiceImpl (
         return true
     }
 
-    override fun addPhotoToFind(
-        input: AddFindPhotoInput,
+    override fun addPhotoToArtifact(
+        input: AddArtifactPhotoInput,
         user: User
-    ): FindPhoto {
+    ): ArtifactPhoto {
         val find = findRepository.findOwnedBy(input.findId, user, "Find")
 
-        val photo = FindPhoto(
-            find = find,
+        val photo = ArtifactPhoto(
+            artifact = find,
             fileId = input.storageKey,
             fileName = input.fileName,
             fileSize = input.fileSize,
-            mimeType = input.mimeType
+            mimeType = input.mimeType,
+            createdAt = input.createdAt
         )
 
-        return findPhotoRepository.save(photo)
+        return artifactPhotoRepository.save(photo)
     }
 
-    override fun deletePhotoFind(id: UUID, user: User): Boolean {
-        val photo = findPhotoRepository.findChecked(id, "Photo")
+    override fun deletePhotoArtifact(id: UUID, user: User): Boolean {
+        val photo = artifactPhotoRepository.findChecked(id, "Photo")
         {
-            it.find.user.id == user.id
+            it.artifact.user.id == user.id
         }
 
-        findPhotoRepository.delete(photo)
+        artifactPhotoRepository.delete(photo)
         return true
     }
 }

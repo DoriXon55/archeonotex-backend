@@ -1,10 +1,10 @@
-package com.archeonotex.find.dto
+package com.archeonotex.artifacts.dto
 
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.UUID
 
-data class UpdateFindInput(
+data class UpdateArtifactInput(
     val noteId: UUID?,
     val findNumber: String?,
     val name: String?,

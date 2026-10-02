@@ -1,10 +1,10 @@
-package com.archeonotex.find.dto
+package com.archeonotex.artifacts.dto
 
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.UUID
 
-data class CreateFindInput(
+data class CreateArtifactInput(
     val projectId: UUID,
     val noteId: UUID?,
     val findNumber: String,
@@ -17,5 +17,6 @@ data class CreateFindInput(
     val depth: BigDecimal,
     val latitude: BigDecimal,
     val longitude: BigDecimal,
+    val createdAt: LocalDateTime,
     val recordedAt: LocalDateTime
 )

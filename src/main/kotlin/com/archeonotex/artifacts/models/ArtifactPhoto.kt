@@ -1,4 +1,4 @@
-package com.archeonotex.find.models
+package com.archeonotex.artifacts.models
 
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLDelete
@@ -12,14 +12,16 @@ import java.time.Instant
 @SQLDelete(sql = "UPDATE find_photos SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
 @SQLRestriction("deleted_at IS NULL")
 @EntityListeners(AuditingEntityListener::class)
-class FindPhoto(
+class ArtifactPhoto(
+
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "find_id", nullable = false)
-    var find: Find,
+    var artifact: Artifact,
 
     @Column(name = "file_id", nullable = false, length = 500)
     var fileId: String,
@@ -44,5 +46,5 @@ class FindPhoto(
     var deletedAt: Instant? = null,
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    var createdAt: Instant
+    var createdAt: Instant = Instant.now(),
 )

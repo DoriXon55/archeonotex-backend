@@ -1,10 +1,10 @@
-CREATE TABLE finds
+CREATE TABLE artifacts
 (
     id              UUID PRIMARY KEY        DEFAULT uuid_generate_v4(),
     note_id         UUID           NULL REFERENCES notes (id) ON DELETE SET NULL,
     project_id      UUID           NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
     user_id         UUID           NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    find_number     VARCHAR(50)    NOT NULL,
+    artifacts_number     VARCHAR(50)    NOT NULL,
     name            VARCHAR(255)   NOT NULL,
     material        VARCHAR(100)   NULL,
     dimensions      VARCHAR(255)   NULL,
@@ -20,9 +20,9 @@ CREATE TABLE finds
     version         INTEGER        NOT NULL,
     deleted_at      TIMESTAMPTZ      NULL,
 
-    CONSTRAINT uq_finds_number_per_project
-        UNIQUE (project_id, find_number),
+    CONSTRAINT uq_artifacts_number_per_project
+        UNIQUE (project_id, artifacts_number)
 );
 
-CREATE INDEX idx_finds_project_id ON finds (project_id);
-CREATE INDEX idx_finds_note_id ON finds (note_id) WHERE note_id IS NOT NULL;
+CREATE INDEX idx_artifacts_project_id ON artifacts (project_id);
+CREATE INDEX idx_artifacts_note_id ON artifacts (note_id) WHERE note_id IS NOT NULL;
