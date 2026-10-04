@@ -4,7 +4,7 @@ CREATE TABLE artifacts
     note_id         UUID           NULL REFERENCES notes (id) ON DELETE SET NULL,
     project_id      UUID           NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
     user_id         UUID           NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    artifacts_number     VARCHAR(50)    NOT NULL,
+    artifact_number VARCHAR(50)    NOT NULL,
     name            VARCHAR(255)   NOT NULL,
     material        VARCHAR(100)   NULL,
     dimensions      VARCHAR(255)   NULL,
@@ -14,14 +14,14 @@ CREATE TABLE artifacts
     depth           DECIMAL(6, 2)  NULL,
     latitude        DECIMAL(10, 8) NULL,
     longitude       DECIMAL(11, 8) NULL,
-    recorded_at     TIMESTAMPTZ      NOT NULL,
-    created_at      TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
-    version         INTEGER        NOT NULL,
-    deleted_at      TIMESTAMPTZ      NULL,
+    recorded_at     TIMESTAMPTZ    NOT NULL,
+    created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
+    version         INTEGER        NOT NULL DEFAULT 0,
+    deleted_at      TIMESTAMPTZ    NULL,
 
     CONSTRAINT uq_artifacts_number_per_project
-        UNIQUE (project_id, artifacts_number)
+        UNIQUE (project_id, artifact_number)
 );
 
 CREATE INDEX idx_artifacts_project_id ON artifacts (project_id);

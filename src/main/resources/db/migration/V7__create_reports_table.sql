@@ -4,12 +4,12 @@ CREATE TABLE reports
     project_id   uuid         not null references projects (id) ON DELETE CASCADE,
     user_id      uuid         not null references users (id) ON DELETE CASCADE,
     title        varchar(255) not null,
-    file_key     varchar(500) null, -- PDF generated key in R2 for ex.
+    local_path   varchar(500) null,
     status       varchar(10)  not null default 'DRAFT',
-    generated_at TIMESTAMPTZ    null,
-    created_at   TIMESTAMPTZ    not null default now(),
-    updated_at   TIMESTAMPTZ    not null default now(),
-
+    version      INTEGER      NOT NULL DEFAULT 0,
+    generated_at TIMESTAMPTZ  null,
+    created_at   TIMESTAMPTZ  not null default now(),
+    updated_at   TIMESTAMPTZ  not null default now(),
 
     CONSTRAINT chk_reports_status
         CHECK (status IN ('DRAFT', 'GENERATED', 'FAILED'))
@@ -20,5 +20,3 @@ create index idx_reports_project_id
 
 create index idx_reports_user_id
     on reports (user_id);
-
-

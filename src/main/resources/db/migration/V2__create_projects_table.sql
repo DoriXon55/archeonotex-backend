@@ -13,11 +13,10 @@ CREATE TABLE projects
     longitude         DECIMAL(11, 8) NULL,
     location_name     VARCHAR(255)   NULL,
     is_archived       BOOLEAN        NOT NULL DEFAULT FALSE,
-    version           INTEGER        NOT NULL,
-    deleted_at        TIMESTAMPTZ      NULL,
-    created_at        TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
-    updated_at        TIMESTAMPTZ      NOT NULL DEFAULT NOW(),
-
+    version           INTEGER        NOT NULL DEFAULT 0,
+    deleted_at        TIMESTAMPTZ    NULL,
+    created_at        TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
+    updated_at        TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX idx_projects_user_id
