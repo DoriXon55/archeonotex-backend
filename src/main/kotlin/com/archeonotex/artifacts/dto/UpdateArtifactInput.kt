@@ -1,12 +1,12 @@
 package com.archeonotex.artifacts.dto
 
 import java.math.BigDecimal
-import java.time.LocalDateTime
+import java.time.Instant
 import java.util.UUID
 
 data class UpdateArtifactInput(
     val noteId: UUID?,
-    val findNumber: String?,
+    val artifactNumber: String?,
     val name: String?,
     val material: String?,
     val dimensions: String?,
@@ -16,5 +16,5 @@ data class UpdateArtifactInput(
     val depth: BigDecimal?,
     val latitude: BigDecimal?,
     val longitude: BigDecimal?,
-    val recordedAt: LocalDateTime?,
+    val recordedAt: Instant?,
 )

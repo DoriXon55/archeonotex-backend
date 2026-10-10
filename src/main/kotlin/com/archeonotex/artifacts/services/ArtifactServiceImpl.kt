@@ -1,7 +1,5 @@
 package com.archeonotex.artifacts.services
 
-import com.archeonotex.common.extensions.findChecked
-import com.archeonotex.common.extensions.findOwnedBy
 import com.archeonotex.artifacts.dto.AddArtifactPhotoInput
 import com.archeonotex.artifacts.dto.CreateArtifactInput
 import com.archeonotex.artifacts.dto.UpdateArtifactInput
@@ -9,6 +7,8 @@ import com.archeonotex.artifacts.models.Artifact
 import com.archeonotex.artifacts.models.ArtifactPhoto
 import com.archeonotex.artifacts.repositories.ArtifactPhotoRepository
 import com.archeonotex.artifacts.repositories.ArtifactRepository
+import com.archeonotex.common.extensions.findChecked
+import com.archeonotex.common.extensions.findOwnedBy
 import com.archeonotex.note.repositories.NoteRepository
 import com.archeonotex.project.repositories.ProjectRepository
 import com.archeonotex.user.models.User
@@ -20,14 +20,14 @@ import java.util.UUID
 
 /**
  * Implementation of [ArtifactService].
- * Interacts with repositories to manage finds, handling authorization
+ * Interacts with repositories to manage artifacts, handling authorization
  * and optional relations (like nullable notes).
  */
 @Service
 @Transactional
 class ArtifactServiceImpl (
     private val artifactPhotoRepository: ArtifactPhotoRepository,
-    private val findRepository: ArtifactRepository,
+    private val artifactRepository: ArtifactRepository,
     private val projectRepository: ProjectRepository,
     private val noteRepository: NoteRepository
 ) : ArtifactService {
@@ -37,11 +37,11 @@ class ArtifactServiceImpl (
     ): List<Artifact> {
         projectRepository.findOwnedBy(projectId, user, "Project")
 
-        return findRepository.findAllByProjectId(projectId)
+        return artifactRepository.findAllByProjectId(projectId)
     }
 
     override fun getArtifact(id: UUID, user: User): Artifact {
-        val found = findRepository.findOwnedBy(id, user, "Find")
+        val found = artifactRepository.findOwnedBy(id, user, "artifact")
         return found
     }
 
@@ -51,8 +51,8 @@ class ArtifactServiceImpl (
     ): Artifact {
         val project = projectRepository.findOwnedBy(input.projectId, user, "Project")
 
-        if (findRepository.existsByProjectIdAndFindNumber(input.projectId, input.findNumber)) {
-            throw GraphQLException("Find with number ${input.findNumber} already exists in this project")
+        if (artifactRepository.existsByProjectIdAndArtifactNumber(input.projectId, input.artifactNumber)) {
+            throw GraphQLException("artifact with number ${input.artifactNumber} already exists in this project")
         }
 
         val note = input.noteId?.let { id ->
@@ -66,7 +66,7 @@ class ArtifactServiceImpl (
             project = project,
             user = user,
             photos = mutableListOf(),
-            findNumber = input.findNumber,
+            artifactNumber = input.artifactNumber,
             name = input.name,
             material = input.material,
             dimensions = input.dimensions,
@@ -81,7 +81,7 @@ class ArtifactServiceImpl (
 
         )
 
-        return findRepository.save(newArtifact)
+        return artifactRepository.save(newArtifact)
     }
 
     override fun updateArtifact(
@@ -89,40 +89,40 @@ class ArtifactServiceImpl (
         input: UpdateArtifactInput,
         user: User
     ): Artifact {
-        val find = findRepository.findOwnedBy(id, user, "Find")
+        val artifact = artifactRepository.findOwnedBy(id, user, "artifact")
 
         input.noteId?.let { noteId ->
             val note = noteRepository.findOwnedBy(input.noteId, user, "Note")
-            find.note = note
+            artifact.note = note
         }
 
-        input.findNumber?.let { newNumber ->
-            if (newNumber != find.findNumber) {
-                if (findRepository.existsByProjectIdAndFindNumber(find.project.id!!, newNumber)) {
-                    throw GraphQLException("Find with number $newNumber already exists in this project")
+        input.artifactNumber?.let { newNumber ->
+            if (newNumber != artifact.artifactNumber) {
+                if (artifactRepository.existsByProjectIdAndArtifactNumber(artifact.project.id!!, newNumber)) {
+                    throw GraphQLException("artifact with number $newNumber already exists in this project")
                 }
-                find.findNumber = newNumber
+                artifact.artifactNumber = newNumber
             }
         }
 
-        input.name?.let { find.name = it }
-        input.material?.let { find.material = it }
-        input.dimensions?.let { find.dimensions = it }
-        input.weight?.let { find.weight = it }
-        input.conditionState?.let { find.conditionState = it }
-        input.context?.let { find.context = it }
-        input.depth?.let { find.depth = it }
-        input.latitude?.let { find.latitude = it }
-        input.longitude?.let { find.longitude = it }
-        input.recordedAt?.let { find.recordedAt = it }
+        input.name?.let { artifact.name = it }
+        input.material?.let { artifact.material = it }
+        input.dimensions?.let { artifact.dimensions = it }
+        input.weight?.let { artifact.weight = it }
+        input.conditionState?.let { artifact.conditionState = it }
+        input.context?.let { artifact.context = it }
+        input.depth?.let { artifact.depth = it }
+        input.latitude?.let { artifact.latitude = it }
+        input.longitude?.let { artifact.longitude = it }
+        input.recordedAt?.let { artifact.recordedAt = it }
 
-        return findRepository.save(find)
+        return artifactRepository.save(artifact)
     }
 
     override fun deleteArtifact(id: UUID, user: User): Boolean {
-        val found = findRepository.findOwnedBy(id, user, "Find")
+        val found = artifactRepository.findOwnedBy(id, user, "artifact")
 
-        findRepository.delete(found)
+        artifactRepository.delete(found)
 
         return true
     }
@@ -131,10 +131,10 @@ class ArtifactServiceImpl (
         input: AddArtifactPhotoInput,
         user: User
     ): ArtifactPhoto {
-        val find = findRepository.findOwnedBy(input.findId, user, "Find")
+        val artifact = artifactRepository.findOwnedBy(input.artifactId, user, "artifact")
 
         val photo = ArtifactPhoto(
-            artifact = find,
+            artifact = artifact,
             fileId = input.storageKey,
             fileName = input.fileName,
             fileSize = input.fileSize,

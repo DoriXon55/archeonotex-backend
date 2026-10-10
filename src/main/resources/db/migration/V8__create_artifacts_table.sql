@@ -18,11 +18,12 @@ CREATE TABLE artifacts
     created_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
     version         INTEGER        NOT NULL DEFAULT 0,
-    deleted_at      TIMESTAMPTZ    NULL,
+    deleted_at      TIMESTAMPTZ    NULL
 
-    CONSTRAINT uq_artifacts_number_per_project
-        UNIQUE (project_id, artifact_number)
 );
+CREATE UNIQUE INDEX uq_artifact_number_per_project
+    ON artifacts (project_id, artifact_number)
+    WHERE deleted_at IS NULL;
 
 CREATE INDEX idx_artifacts_project_id ON artifacts (project_id);
 CREATE INDEX idx_artifacts_note_id ON artifacts (note_id) WHERE note_id IS NOT NULL;

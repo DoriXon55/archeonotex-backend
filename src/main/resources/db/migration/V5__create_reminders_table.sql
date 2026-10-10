@@ -1,6 +1,6 @@
 CREATE TABLE reminders
 (
-    id                 uuid primary key      default uuid_generate_v4(),
+    id                 uuid primary key,
     project_id         uuid         not null references projects (id) ON DELETE CASCADE,
     user_id            uuid         not null references users (id) ON DELETE CASCADE,
     title              varchar(255) not null,

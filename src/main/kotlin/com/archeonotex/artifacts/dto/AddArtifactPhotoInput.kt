@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 data class AddArtifactPhotoInput(
-    val findId: UUID,
+    val artifactId: UUID,
     val storageKey: String,
     val fileName: String,
     val fileSize: Long,

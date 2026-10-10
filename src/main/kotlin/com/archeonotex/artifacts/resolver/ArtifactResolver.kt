@@ -16,7 +16,7 @@ import java.util.UUID
 
 
 /**
- * GraphQL Controller for handling operations related to archaeological finds.
+ * GraphQL Controller for handling operations related to archaeological Artifacts.
  * Exposes queries and mutations to the frontend and secures them using [AuthenticationPrincipal].
  */
 @Controller
@@ -24,49 +24,49 @@ class ArtifactResolver(
     private val artifactService: ArtifactService
 ) {
     @QueryMapping
-    fun getFindsForProject(
+    fun getArtifactsForProject(
         @Argument projectId: UUID,
         @AuthenticationPrincipal principal: UserPrincipal
     ) : List<Artifact> {
-        return artifactService.getFindsForProject(projectId, principal.user)
+        return artifactService.getArtifactsForProject(projectId, principal.user)
     }
 
     @QueryMapping
-    fun getFind(
+    fun getArtifact(
         @Argument id: UUID,
         @AuthenticationPrincipal principal: UserPrincipal
     ) : Artifact
     {
-        return artifactService.getFind(id, principal.user)
+        return artifactService.getArtifact(id, principal.user)
     }
 
     @MutationMapping
-    fun createFind(
+    fun createArtifact(
         @Argument input: CreateArtifactInput,
         @AuthenticationPrincipal principal: UserPrincipal
     ) : Artifact {
-        return artifactService.createFind(input, principal.user)
+        return artifactService.createArtifact(input, principal.user)
     }
 
     @MutationMapping
-    fun updateFind(
+    fun updateArtifact(
         @Argument id: UUID,
         @Argument input: UpdateArtifactInput,
         @AuthenticationPrincipal principal: UserPrincipal
     ) : Artifact {
-        return artifactService.updateFind(id, input, principal.user)
+        return artifactService.updateArtifact(id, input, principal.user)
     }
 
     @MutationMapping
-    fun addPhotoToFind(
+    fun addPhotoToArtifact(
         @Argument input: AddArtifactPhotoInput,
         @AuthenticationPrincipal principal: UserPrincipal
     ) : ArtifactPhoto {
-        return artifactService.addPhotoToFind(input, principal.user)
+        return artifactService.addPhotoToArtifact(input, principal.user)
     }
 
     @MutationMapping
-    fun deletePhotoFind(
+    fun deletePhotoArtifact(
         @Argument id: UUID,
         @AuthenticationPrincipal principal: UserPrincipal
     ) : Boolean {

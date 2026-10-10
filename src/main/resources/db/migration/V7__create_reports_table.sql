@@ -1,10 +1,9 @@
 CREATE TABLE reports
 (
-    id           uuid primary key      default uuid_generate_v4(),
+    id           uuid primary key,
     project_id   uuid         not null references projects (id) ON DELETE CASCADE,
     user_id      uuid         not null references users (id) ON DELETE CASCADE,
     title        varchar(255) not null,
-    local_path   varchar(500) null,
     status       varchar(10)  not null default 'DRAFT',
     version      INTEGER      NOT NULL DEFAULT 0,
     generated_at TIMESTAMPTZ  null,

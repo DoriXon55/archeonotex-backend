@@ -14,8 +14,6 @@ CREATE TABLE notes
     created_at     TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
     updated_at     TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
 
-    CONSTRAINT chk_notes_recorded_at_not_future
-        CHECK ( recorded_at <= NOW() + INTERVAL '1 day' )
 );
 
 CREATE INDEX idx_notes_project_id

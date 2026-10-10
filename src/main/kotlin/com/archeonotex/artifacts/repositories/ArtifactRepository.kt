@@ -7,6 +7,6 @@ import java.util.UUID
 
 interface ArtifactRepository : JpaRepository<Artifact, UUID> {
     fun findAllByProjectId(projectId: UUID): List<Artifact>
-    fun findByProjectIdAndFindNumber(projectId: UUID, findNumber: String): Optional<Artifact>
-    fun existsByProjectIdAndFindNumber(projectId: UUID, findNumber: String): Boolean
+    fun findByProjectIdAndArtifactNumber(projectId: UUID, artifactNumber: String): Optional<Artifact>
+    fun existsByProjectIdAndArtifactNumber(projectId: UUID, artifactNumber: String): Boolean
 }

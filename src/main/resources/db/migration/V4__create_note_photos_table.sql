@@ -1,6 +1,6 @@
 CREATE TABLE note_photos
 (
-    id            uuid primary key      default uuid_generate_v4(),
+    id            uuid primary key,
     note_id       uuid         not null references notes (id) ON DELETE CASCADE,
     drive_file_id varchar(500) null,
     file_name     varchar(255) not null, -- original file name

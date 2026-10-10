@@ -48,7 +48,7 @@ class Artifact(
     var photos: MutableList<ArtifactPhoto> = mutableListOf(),
 
     @Column(name = "find_number", nullable = false, length = 50)
-    var findNumber: String,
+    var artifactNumber: String,
 
     @Column(name = "name", nullable = false)
     var name: String,

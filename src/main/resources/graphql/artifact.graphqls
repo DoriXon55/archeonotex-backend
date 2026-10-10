@@ -1,12 +1,12 @@
 
 
-type Find {
+type Artifact {
     id: UUID!
     note: Note
     project: Project!
     user: User!
-    photos: [FindPhoto]
-    findNumber: String!
+    photos: [ArtifactPhoto]
+    artifactNumber: String!
     name: String!
     material: String
     dimensions: String
@@ -23,9 +23,9 @@ type Find {
     deletedAt: DateTime
 }
 
-type FindPhoto{
+type ArtifactPhoto{
     id: UUID!
-    find: Find!
+    artifact: Artifact!
     storageKey: String!
     fileName: String!
     fileSize: Long!
@@ -36,11 +36,11 @@ type FindPhoto{
     version: Int!
 }
 
-input CreateFindInput {
+input CreateArtifactInput {
     id: UUID!
     projectId: UUID!
     noteId: UUID
-    findNumber: String!
+    artifactNumber: String!
     name: String!
     material: String
     dimensions: String
@@ -53,9 +53,9 @@ input CreateFindInput {
     recordedAt: DateTime!
 }
 
-input UpdateFindInput {
+input UpdateArtifactInput {
     noteId: UUID
-    findNumber: String
+    artifactNumber: String
     name: String
     material: String
     dimensions: String
@@ -70,9 +70,9 @@ input UpdateFindInput {
 
 }
 
-input AddFindPhotoInput {
+input AddArtifactPhotoInput {
     id: UUID!
-    findId: UUID!
+    artifactId: UUID!
     storageKey: String!
     fileName: String!
     fileSize: Long!
@@ -81,11 +81,11 @@ input AddFindPhotoInput {
 
 
 
-input SyncFindInput{
+input SyncArtifactInput{
     id: UUID!
     projectId: UUID!
     userId: UUID!
-    findNumber: String!
+    artifactNumber: String!
     name: String!
     material: String
     dimensions: String
@@ -100,9 +100,9 @@ input SyncFindInput{
     deletedAt: DateTime
 }
 
-input SyncFindPhotoInput {
+input SyncArtifactPhotoInput {
     id: UUID!
-    findId: UUID!
+    artifactId: UUID!
     storageKey: String!
     fileName: String!
     fileSize: Long!
@@ -114,17 +114,17 @@ input SyncFindPhotoInput {
 
 
 extend type Query {
-    getFindsForProject(projectId: UUID!) : [Find!]
-    getFind(id: UUID!) : Find!
+    getArtifactsForProject(projectId: UUID!) : [Artifact!]
+    getArtifact(id: UUID!) : Artifact!
 }
 
 extend type Mutation {
-    createFind(input: CreateFindInput!) : Find!
-    updateFind(id: UUID!, input: UpdateFindInput!) : Find!
-    syncFind(input: SyncFindInput!) : Find!
-    deleteFind(id: UUID!, version: Int!) : Boolean!
+    createArtifact(input: CreateArtifactInput!) : Artifact!
+    updateArtifact(id: UUID!, input: UpdateArtifactInput!) : Artifact!
+    syncArtifact(input: SyncArtifactInput!) : Artifact!
+    deleteArtifact(id: UUID!, version: Int!) : Boolean!
 
-    addPhotoToFind(input: AddFindPhotoInput!) : FindPhoto!
-    syncPhotoFind(input: SyncFindPhotoInput!) : FindPhoto!
-    deletePhotoFind(id: UUID!) : Boolean!
+    addPhotoToArtifact(input: AddArtifactPhotoInput!) : ArtifactPhoto!
+    syncPhotoArtifact(input: SyncArtifactPhotoInput!) : ArtifactPhoto!
+    deletePhotoArtifact(id: UUID!) : Boolean!
 }

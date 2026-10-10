@@ -1,6 +1,6 @@
 CREATE TABLE artifact_photos
 (
-    id            UUID PRIMARY KEY      DEFAULT uuid_generate_v4(),
+    id            UUID PRIMARY KEY,
     artifact_id   UUID         NOT NULL REFERENCES artifacts (id) ON DELETE CASCADE,
     drive_file_id VARCHAR(500) NULL,
     file_name     VARCHAR(255) NOT NULL,

@@ -1,6 +1,6 @@
 CREATE TABLE users
 (
-    id            UUID PRIMARY KEY      DEFAULT uuid_generate_v4(),
+    id            UUID PRIMARY KEY,
     email         VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NULL,
     full_name     VARCHAR(255) NOT NULL,
@@ -11,7 +11,8 @@ CREATE TABLE users
 
     CONSTRAINT uq_users_email UNIQUE (email),
     CONSTRAINT chk_users_provider
-        CHECK (provider IN ('LOCAL', 'GOOGLE'))
+        CHECK (provider IN ('LOCAL', 'GOOGLE')),
+    UNIQUE (provider, provider_id)
 );
 
 CREATE INDEX idx_users_email ON users (email);
