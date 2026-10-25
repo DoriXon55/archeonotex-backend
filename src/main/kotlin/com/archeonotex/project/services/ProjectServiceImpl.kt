@@ -1,8 +1,6 @@
 package com.archeonotex.project.services
 
 import com.archeonotex.common.enums.ReminderType
-import com.archeonotex.project.dto.CreateProjectInput
-import com.archeonotex.project.dto.UpdateProjectInput
 import com.archeonotex.project.models.Project
 import com.archeonotex.project.repositories.ProjectRepository
 import com.archeonotex.reminder.models.Reminder
@@ -48,7 +46,7 @@ class ProjectServiceImpl(
             longitude = input.longitude,
             locationName = input.locationName,
             syncStatus = SyncStatus.SYNCED,
-        )
+            )
 
         val savedProject = projectRepository.save(createProject)
         syncSystemReminders(savedProject)

@@ -1,6 +1,5 @@
 package com.archeonotex.note.models
 
-import com.archeonotex.category.models.Category
 import com.archeonotex.user.models.User
 import com.archeonotex.common.interfaces.Ownable
 import com.archeonotex.project.models.Project
@@ -29,8 +28,7 @@ import java.time.Instant
 
 @Entity
 @Table(name = "notes")
-@SQLDelete(sql = "UPDATE notes SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
-@SQLRestriction("deleted_at IS NULL")
+
 @EntityListeners(AuditingEntityListener::class)
 class Note (
     @Id override val id : UUID? = null,
@@ -43,13 +41,6 @@ class Note (
     @JoinColumn(name = "user_id", nullable = false)
     override var user: User,
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "note_categories",
-        joinColumns = [JoinColumn(name = "note_id")],
-        inverseJoinColumns = [JoinColumn(name = "category_id")]
-    )
-    var categories: MutableSet<Category> = mutableSetOf(),
 
     @OneToMany(mappedBy = "note", cascade = [CascadeType.ALL], orphanRemoval = true)
     var photos: MutableList<NotePhoto> = mutableListOf(),
@@ -74,7 +65,6 @@ class Note (
     var recordedAt: LocalDateTime?,
 
 
-    @Version
     @Column(name = "version", nullable = false)
     var version: Int = 0,
 
@@ -85,7 +75,7 @@ class Note (
     @Column(name = "created_at", nullable = false, updatable = false)
     val createdAt: Instant,
 
-    @LastModifiedDate
+
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant
 ) : Ownable

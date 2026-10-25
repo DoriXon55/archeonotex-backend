@@ -30,7 +30,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.flywaydb:flyway-database-postgresql'
-    implementation 'org.springframework.boot:spring-boot-starter-graphql'
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
     implementation 'tools.jackson.module:jackson-module-kotlin'
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
@@ -43,7 +42,6 @@ dependencies {
 
     implementation 'org.jetbrains.kotlin:kotlin-stdlib'
 
-    testImplementation 'org.springframework.boot:spring-boot-starter-graphql-test'
     kapt 'org.springframework.boot:spring-boot-configuration-processor'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     developmentOnly 'org.springframework.boot:spring-boot-docker-compose'

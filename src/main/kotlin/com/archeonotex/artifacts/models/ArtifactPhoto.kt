@@ -9,8 +9,7 @@ import java.time.Instant
 
 @Entity
 @Table(name = "find_photos")
-@SQLDelete(sql = "UPDATE find_photos SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
-@SQLRestriction("deleted_at IS NULL")
+
 @EntityListeners(AuditingEntityListener::class)
 class ArtifactPhoto(
 
@@ -38,7 +37,6 @@ class ArtifactPhoto(
     @Column(name = "sort_order", nullable = false)
     var sortOrder: Int = 0,
 
-    @Version
     @Column(name = "version", nullable = false)
     var version: Int = 0,
 

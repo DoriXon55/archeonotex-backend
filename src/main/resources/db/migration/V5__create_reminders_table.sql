@@ -3,14 +3,16 @@ CREATE TABLE reminders
     id                 uuid primary key,
     project_id         uuid         not null references projects (id) ON DELETE CASCADE,
     user_id            uuid         not null references users (id) ON DELETE CASCADE,
-    title              varchar(255) not null,
+    title              TEXT not null,
     description        text         null,
     type               varchar(20)  not null default 'PERMIT_EXPIRY',
     remind_at          date         not null, -- remind date
     days_before        integer      NULL, -- how many days before user want his reminder
     is_dismissed       boolean      not null default false,
-    version            INTEGER      NOT NULL DEFAULT 0,
-    deleted_at         TIMESTAMPTZ  null,
+    version     BIGINT      NOT NULL,
+    change_seq  BIGINT      NOT NULL,
+    last_op_id  UUID        NOT NULL,
+    deleted_at  TIMESTAMPTZ NULL,
     created_at         TIMESTAMPTZ  not null default now(),
     updated_at         TIMESTAMPTZ  not null default now(),
 

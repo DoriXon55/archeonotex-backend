@@ -1,8 +1,0 @@
-type Query
-type Mutation
-
-scalar Date
-scalar UUID
-scalar DateTime
-scalar BigDecimal
-scalar Long

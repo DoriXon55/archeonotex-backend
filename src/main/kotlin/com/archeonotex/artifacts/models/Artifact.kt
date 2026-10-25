@@ -25,8 +25,7 @@ import java.time.Instant
 
 @Entity
 @Table(name = "finds")
-@SQLDelete(sql = "UPDATE finds SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
-@SQLRestriction("deleted_at IS NULL")
+
 @EntityListeners(AuditingEntityListener::class)
 class Artifact(
     @Id
@@ -84,11 +83,9 @@ class Artifact(
     @Column(name = "created_at", nullable = false, updatable = false)
     val createdAt: Instant = Instant.now(),
 
-    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = Instant.now(),
 
-    @Version
     @Column(name = "version", nullable = false)
     var version: Int = 0,
 

@@ -10,8 +10,7 @@ import java.util.UUID
 
 @Entity
 @Table(name = "note_photos")
-@SQLDelete(sql = "UPDATE note_photos SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
-@SQLRestriction("deleted_at IS NULL")
+
 @EntityListeners(AuditingEntityListener::class)
 class NotePhoto(
     @Id val id: UUID? = null,
@@ -35,7 +34,6 @@ class NotePhoto(
     @Column(name = "sort_order", nullable = false)
     var sortOrder: Int = 0,
 
-    @Version
     @Column(name = "version", nullable = false)
     var version: Int = 0,
 
