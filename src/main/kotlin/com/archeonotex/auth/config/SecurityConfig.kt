@@ -1,80 +1,59 @@
 package com.archeonotex.auth.config
 
 import com.archeonotex.auth.services.JwtAuthFilter
-import com.archeonotex.auth.services.UserDetailsServiceImpl
-import com.archeonotex.user.repositories.UserRepository
+import com.archeonotex.auth.services.JwtService
+import com.archeonotex.common.config.AppProperties
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier
 import com.google.api.client.http.javanet.NetHttpTransport
 import com.google.api.client.json.gson.GsonFactory
-import org.springframework.beans.factory.annotation.Value
+import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
+import org.springframework.http.HttpStatus
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
-import org.springframework.security.core.userdetails.UserDetailsService
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
-import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
-
-
 /**
- * Spring Security configuration.
- * Disables sessions, enables JWT-based stateless authentication
- * and method-level authorization via [@PreAuthorize].
+ * Spring Security configuration: stateless JWT authentication for a REST API used only by the mobile app.
+ *
+ * - everything under /auth is public (login, token refresh, logout work without an access token),
+ * - actuator health and metrics are public, but live on the management port (8081) that is not published outside Docker,
+ * - everything else requires a valid access token.
  */
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
+@EnableConfigurationProperties(AppProperties::class)
 class SecurityConfig {
 
-
-    /**
-     * Configures the security filter chain.
-     * /graphql and /graphiql are publicly accessible —
-     * actual authorization is handled by @PreAuthorize on resolvers.
-     *
-     * @param http the HttpSecurity builder
-     * @param jwtAuthFilter JWT filter injected by Spring
-     * @return configured [SecurityFilterChain]
-     */
     @Bean
-    fun filterChain(http: HttpSecurity, jwtAuthFilter: JwtAuthFilter): SecurityFilterChain {
+    fun filterChain(http: HttpSecurity, jwtService: JwtService): SecurityFilterChain {
         http
             .csrf { it.disable() }
+            .httpBasic { it.disable() }
+            .formLogin { it.disable() }
+            .logout { it.disable() }
+            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
-                it.requestMatchers("/graphql").permitAll()
-                it.requestMatchers("/graphiql").permitAll()
+                it.requestMatchers("/auth/**").permitAll()
+                it.requestMatchers("/actuator/health", "/actuator/prometheus").permitAll()
                 it.anyRequest().authenticated()
             }
-            .sessionManagement {
-                it.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            }
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .exceptionHandling { it.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)) }
+            .addFilterBefore(JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter::class.java)
         return http.build()
     }
 
     /**
-     * Password encoder bean using BCrypt hashing algorithm.
-     *
-     * @return [BCryptPasswordEncoder] instance
+     * Verifies Google ID tokens: signature (Google public keys), issuer, expiry and audience.
+     * The audience must be the Web client ID, because that is the "aud" of tokens obtained on Android with serverClientId.
      */
     @Bean
-    fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder()
-
-
-    @Bean
-    fun userDetailsService(userRepository: UserRepository) : UserDetailsService = UserDetailsServiceImpl(userRepository)
-
-    @Bean
-    fun googleIdTokenVerifier(@Value(value = "\${google.client-id") clientId: String) : GoogleIdTokenVerifier{
-        return GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory())
-            .setAudience(listOf(clientId))
+    fun googleIdTokenVerifier(properties: AppProperties): GoogleIdTokenVerifier =
+        GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory.getDefaultInstance())
+            .setAudience(listOf(properties.google.clientId))
             .build()
-    }
-
-
 }

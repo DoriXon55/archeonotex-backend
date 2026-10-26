@@ -1,7 +1,6 @@
 package com.archeonotex.auth
 
 import com.archeonotex.auth.services.GoogleAuthService
-import com.archeonotex.common.enums.AuthProvider
 import com.archeonotex.user.models.User
 import com.archeonotex.user.repositories.UserRepository
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken
@@ -14,6 +13,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import java.security.AuthProvider
 import java.util.UUID
 import kotlin.test.assertEquals
 

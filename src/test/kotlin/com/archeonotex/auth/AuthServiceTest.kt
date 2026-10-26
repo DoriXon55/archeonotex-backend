@@ -4,10 +4,7 @@ import com.archeonotex.auth.services.AuthServiceImpl
 import com.archeonotex.auth.services.GoogleAuthService
 import com.archeonotex.auth.services.JwtService
 import com.archeonotex.auth.services.RefreshTokenService
-import com.archeonotex.common.enums.AuthProvider
 import com.archeonotex.common.enums.SubscriptionType
-import com.archeonotex.user.dto.UserLogin
-import com.archeonotex.user.dto.UserRegister
 import com.archeonotex.user.models.User
 import com.archeonotex.user.repositories.UserRepository
 import graphql.GraphQLException

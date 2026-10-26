@@ -2,38 +2,31 @@ spring:
   application:
     name: ArcheoNoteX
 
-  thread-executor: virtual
+  threads:
+    virtual:
+      enabled: true
 
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
 
-
   datasource:
-    url: ${DB_URL}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/archeonotex}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2
       connection-timeout: 30000
 
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
     show-sql: false
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
 
   flyway:
     enabled: true
     locations: classpath:db/migration
-    baseline-on-migrate: false
-
-  jackson:
-    default-property-inclusion: non_null
 
 
 server:
@@ -42,23 +35,26 @@ server:
     include-message: never
     include-stacktrace: never
 
-security:
-  oauth2:
-    client:
-      registration:
-        google:
-          client-id: ${GOOGLE_CLIENT_ID:default-id}
+
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+
+
+app:
+  google:
+    client-id: ${GOOGLE_CLIENT_ID}
   jwt:
     secret: ${JWT_SECRET}
-    access-token-expiration: 900 # 15 min
-    refresh-token-expiration: 2592000 # 30 days
-
-
-
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
 
 logging:
   level:
     root: INFO
     com.archeonotex: DEBUG
-    org.springframework.security: DEBUG
     org.flywaydb: INFO
