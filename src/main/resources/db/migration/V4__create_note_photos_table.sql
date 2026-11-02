@@ -19,3 +19,5 @@ CREATE TABLE note_photos
 
 CREATE INDEX idx_note_photos_note_id
     ON note_photos (note_id);
+
+CREATE UNIQUE INDEX uq_note_photos_user_change_seq ON note_photos (user_id, change_seq);

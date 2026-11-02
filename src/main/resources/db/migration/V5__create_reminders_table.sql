@@ -29,3 +29,5 @@ CREATE INDEX idx_reminders_project_id
 
 CREATE INDEX idx_reminders_user_id
     ON reminders (user_id);
+
+CREATE UNIQUE INDEX uq_reminders_user_change_seq ON reminders (user_id, change_seq);

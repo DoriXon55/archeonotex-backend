@@ -19,9 +19,10 @@ CREATE TABLE artifacts
     version     BIGINT      NOT NULL,
     change_seq  BIGINT      NOT NULL,
     last_op_id  UUID        NOT NULL,
-    deleted_at  TIMESTAMPTZ NULL,
+    deleted_at  TIMESTAMPTZ NULL
 
 );
 
 
 CREATE INDEX idx_artifacts_project_id ON artifacts (project_id);
+CREATE UNIQUE INDEX uq_artifacts_user_change_seq ON artifacts (user_id, change_seq);

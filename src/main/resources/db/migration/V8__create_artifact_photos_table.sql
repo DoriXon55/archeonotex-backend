@@ -18,3 +18,5 @@ CREATE TABLE artifact_photos
 
 CREATE INDEX idx_artifact_photos_artifact_id
     ON artifact_photos (artifact_id);
+
+CREATE UNIQUE INDEX uq_artifact_photos_user_change_seq ON artifact_photos (user_id, change_seq);
