@@ -1,7 +1,7 @@
 CREATE TABLE artifacts
 (
     id              UUID PRIMARY KEY,
-    project_id      UUID           NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    site_id         UUID           NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
     user_id         UUID           NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     artifact_number TEXT    NOT NULL,
     name            TEXT   NOT NULL,
@@ -24,5 +24,5 @@ CREATE TABLE artifacts
 );
 
 
-CREATE INDEX idx_artifacts_project_id ON artifacts (project_id);
+CREATE INDEX idx_artifacts_site_id ON artifacts (site_id);
 CREATE UNIQUE INDEX uq_artifacts_user_change_seq ON artifacts (user_id, change_seq);

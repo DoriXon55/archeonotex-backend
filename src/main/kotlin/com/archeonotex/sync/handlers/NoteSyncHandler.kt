@@ -1,18 +1,6 @@
-package com.archeonotex.notes
+package com.archeonotex.sync.handlers
 
 import com.archeonotex.sync.dto.SyncRecord
-import com.archeonotex.sync.handlers.ChangedRecord
-import com.archeonotex.sync.handlers.PayloadReader
-import com.archeonotex.sync.handlers.StoredRecord
-import com.archeonotex.sync.handlers.SyncEntityHandler
-import com.archeonotex.sync.handlers.WriteMeta
-import com.archeonotex.sync.handlers.doubleOrNull
-import com.archeonotex.sync.handlers.instant
-import com.archeonotex.sync.handlers.instantOrNull
-import com.archeonotex.sync.handlers.toDb
-import com.archeonotex.sync.handlers.toDbOrNull
-import com.archeonotex.sync.handlers.toDecimal
-import com.archeonotex.sync.handlers.uuid
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import java.sql.ResultSet
@@ -28,7 +16,7 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
     override val entityType = "note"
 
     private data class Values(
-        val projectId: UUID,
+        val siteId: UUID,
         val title: String,
         val content: String?,
         val latitude: Double?,
@@ -42,12 +30,12 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
 
     private fun read(record: Map<String, Any?>): Pair<Values?, String?> {
         val r = PayloadReader(record)
-        val projectId = r.uuid("projectId", required = true)
+        val siteId = r.uuid("siteId", required = true)
         val title = r.text("title", required = true, maxLength = 255)
         val content = r.text("content", maxLength = 100_000)
         val latitude = r.number("latitude", min = -90.0, max = 90.0)
         val longitude = r.number("longitude", min = -180.0, max = 180.0)
-        val altitude = r.number("altitude", min = -1_000.0, max = 10_000.0) // metres above sea level
+        val altitude = r.number("altitude", min = -1_000.0, max = 10_000.0)
         val recordedAt = r.instant("recordedAt", required = true)
         val deletedAt = r.instant("deletedAt")
         val createdAt = r.instant("createdAt", required = true)
@@ -55,7 +43,7 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
 
         r.firstError?.let { return null to it }
         return Values(
-            projectId = projectId!!, title = title!!, content = content, latitude = latitude, longitude = longitude,
+            siteId = siteId!!, title = title!!, content = content, latitude = latitude, longitude = longitude,
             altitude = altitude, recordedAt = recordedAt!!, deletedAt = deletedAt, createdAt = createdAt!!,
             updatedAt = updatedAt!!,
         ) to null
@@ -67,9 +55,9 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         values!!
 
         val parentDeleted: Boolean = jdbc.sql(
-            "SELECT deleted_at IS NOT NULL AS deleted FROM projects WHERE id = :projectId AND user_id = :userId",
+            "SELECT deleted_at IS NOT NULL AS deleted FROM sites WHERE id = :siteId AND user_id = :userId",
         )
-            .param("projectId", values.projectId)
+            .param("siteId", values.siteId)
             .param("userId", userId)
             .query { rs, _ -> rs.getBoolean("deleted") }
             .optional()
@@ -85,10 +73,10 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         jdbc.sql(
             """
             INSERT INTO notes (
-                id, user_id, project_id, title, content, latitude, longitude, altitude, recorded_at,
+                id, user_id, site_id, title, content, latitude, longitude, altitude, recorded_at,
                 deleted_at, created_at, updated_at, version, change_seq, last_op_id
             ) VALUES (
-                :id, :userId, :projectId, :title, :content, :latitude, :longitude, :altitude, :recordedAt,
+                :id, :userId, :siteId, :title, :content, :latitude, :longitude, :altitude, :recordedAt,
                 :deletedAt, :createdAt, :updatedAt, :version, :changeSeq, :opId
             )
             """.trimIndent(),
@@ -107,7 +95,7 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         val rows = jdbc.sql(
             """
             UPDATE notes SET
-                project_id = :projectId, title = :title, content = :content, latitude = :latitude,
+                site_id = :siteId, title = :title, content = :content, latitude = :latitude,
                 longitude = :longitude, altitude = :altitude, recorded_at = :recordedAt, deleted_at = :deletedAt,
                 created_at = :createdAt, updated_at = :updatedAt,
                 version = :version, change_seq = :changeSeq, last_op_id = :opId
@@ -153,7 +141,7 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
             .list()
 
     private fun toParams(v: Values): Map<String, Any?> = mapOf(
-        "projectId" to v.projectId,
+        "siteId" to v.siteId,
         "title" to v.title,
         "content" to v.content,
         "latitude" to v.latitude.toDecimal(),
@@ -173,7 +161,7 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
             version = rs.getLong("version"),
             deleted = deletedAt != null,
             payload = mapOf(
-                "projectId" to rs.uuid("project_id").toString(),
+                "siteId" to rs.uuid("site_id").toString(),
                 "title" to rs.getString("title"),
                 "content" to rs.getString("content"),
                 "latitude" to rs.doubleOrNull("latitude"),
@@ -189,7 +177,7 @@ class NoteSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
 
     private companion object {
         const val COLUMNS =
-            "id, user_id, project_id, title, content, latitude, longitude, altitude, recorded_at, deleted_at, " +
+            "id, user_id, site_id, title, content, latitude, longitude, altitude, recorded_at, deleted_at, " +
                     "created_at, updated_at, version, change_seq, last_op_id"
     }
 }

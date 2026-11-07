@@ -1,5 +1,7 @@
 package com.archeonotex.common.errors
 
+import com.archeonotex.common.config.InvalidCursorException
+import com.archeonotex.common.config.UnsupportedProtocolException
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -7,14 +9,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 
 
-/** Error body: a stable code the app can switch on. Details stay in the server log, not in the response. */
 data class ApiError(val code: String)
 
 
-/**
- * Maps exceptions to HTTP status codes in one place (replaces the former GraphQLException handling).
- * Sync errors (e.g. 426 for an unsupported protocol version) will be added here as well.
- */
+
 @RestControllerAdvice
 class ApiExceptionHandler {
 
@@ -24,5 +22,17 @@ class ApiExceptionHandler {
     fun handleInvalidCredentials(e: InvalidCredentialsException): ResponseEntity<ApiError> {
         log.debug("Authentication failed: {}", e.message)
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiError("INVALID_CREDENTIALS"))
+    }
+
+    @ExceptionHandler(InvalidCursorException::class)
+    fun handleInvalidCursor(e: InvalidCursorException): ResponseEntity<ApiError> {
+        log.debug("Invalid pull cursor: {}", e.cursor)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiError("INVALID_CURSOR"))
+    }
+
+    @ExceptionHandler(UnsupportedProtocolException::class)
+    fun handleUnsupportedProtocol(e: UnsupportedProtocolException): ResponseEntity<ApiError> {
+        log.debug("Unsupported sync protocol: {}", e.protocol)
+        return ResponseEntity.status(HttpStatus.UPGRADE_REQUIRED).body(ApiError("UPGRADE_REQUIRED"))
     }
 }

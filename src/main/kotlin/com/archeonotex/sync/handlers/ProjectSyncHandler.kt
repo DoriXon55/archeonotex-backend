@@ -1,19 +1,6 @@
-package com.archeonotex.projects
+package com.archeonotex.sync.handlers
 
 import com.archeonotex.sync.dto.SyncRecord
-import com.archeonotex.sync.handlers.ChangedRecord
-import com.archeonotex.sync.handlers.PayloadReader
-import com.archeonotex.sync.handlers.StoredRecord
-import com.archeonotex.sync.handlers.SyncEntityHandler
-import com.archeonotex.sync.handlers.WriteMeta
-import com.archeonotex.sync.handlers.doubleOrNull
-import com.archeonotex.sync.handlers.instant
-import com.archeonotex.sync.handlers.instantOrNull
-import com.archeonotex.sync.handlers.localDateOrNull
-import com.archeonotex.sync.handlers.toDb
-import com.archeonotex.sync.handlers.toDbOrNull
-import com.archeonotex.sync.handlers.toDecimal
-import com.archeonotex.sync.handlers.uuid
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import java.sql.ResultSet
@@ -32,7 +19,6 @@ class ProjectSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
     private data class Values(
         val name: String,
         val description: String?,
-        val azpNumber: String?,
         val permitNumber: String?,
         val permitIssuedAt: LocalDate?,
         val permitExpiresAt: LocalDate?,
@@ -50,7 +36,6 @@ class ProjectSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         val r = PayloadReader(record)
         val name = r.text("name", required = true, maxLength = 255)
         val description = r.text("description", maxLength = 5000)
-        val azpNumber = r.text("azpNumber", maxLength = 50)
         val permitNumber = r.text("permitNumber", maxLength = 100)
         val permitIssuedAt = r.date("permitIssuedAt")
         val permitExpiresAt = r.date("permitExpiresAt")
@@ -65,7 +50,7 @@ class ProjectSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
 
         r.firstError?.let { return null to it }
         return Values(
-            name = name!!, description = description, azpNumber = azpNumber, permitNumber = permitNumber,
+            name = name!!, description = description, permitNumber = permitNumber,
             permitIssuedAt = permitIssuedAt, permitExpiresAt = permitExpiresAt, reportDeadlineAt = reportDeadlineAt,
             latitude = latitude, longitude = longitude, locationName = locationName, isArchived = isArchived!!,
             deletedAt = deletedAt, createdAt = createdAt!!, updatedAt = updatedAt!!,
@@ -79,11 +64,11 @@ class ProjectSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         jdbc.sql(
             """
             INSERT INTO projects (
-                id, user_id, name, description, azp_number, permit_number, permit_issued_at, permit_expires_at,
+                id, user_id, name, description, permit_number, permit_issued_at, permit_expires_at,
                 report_deadline_at, latitude, longitude, location_name, is_archived, deleted_at, created_at, updated_at,
                 version, change_seq, last_op_id
             ) VALUES (
-                :id, :userId, :name, :description, :azpNumber, :permitNumber, :permitIssuedAt, :permitExpiresAt,
+                :id, :userId, :name, :description, :permitNumber, :permitIssuedAt, :permitExpiresAt,
                 :reportDeadlineAt, :latitude, :longitude, :locationName, :isArchived, :deletedAt, :createdAt, :updatedAt,
                 :version, :changeSeq, :opId
             )
@@ -103,7 +88,7 @@ class ProjectSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         val rows = jdbc.sql(
             """
             UPDATE projects SET
-                name = :name, description = :description, azp_number = :azpNumber, permit_number = :permitNumber,
+                name = :name, description = :description, permit_number = :permitNumber,
                 permit_issued_at = :permitIssuedAt, permit_expires_at = :permitExpiresAt,
                 report_deadline_at = :reportDeadlineAt, latitude = :latitude, longitude = :longitude,
                 location_name = :locationName, is_archived = :isArchived, deleted_at = :deletedAt,
@@ -153,7 +138,6 @@ class ProjectSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
     private fun toParams(v: Values): Map<String, Any?> = mapOf(
         "name" to v.name,
         "description" to v.description,
-        "azpNumber" to v.azpNumber,
         "permitNumber" to v.permitNumber,
         "permitIssuedAt" to v.permitIssuedAt,
         "permitExpiresAt" to v.permitExpiresAt,
@@ -177,7 +161,6 @@ class ProjectSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
             payload = mapOf(
                 "name" to rs.getString("name"),
                 "description" to rs.getString("description"),
-                "azpNumber" to rs.getString("azp_number"),
                 "permitNumber" to rs.getString("permit_number"),
                 "permitIssuedAt" to rs.localDateOrNull("permit_issued_at")?.toString(),
                 "permitExpiresAt" to rs.localDateOrNull("permit_expires_at")?.toString(),
@@ -195,7 +178,7 @@ class ProjectSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
 
     private companion object {
         const val COLUMNS =
-            "id, user_id, name, description, azp_number, permit_number, permit_issued_at, permit_expires_at, " +
+            "id, user_id, name, description, permit_number, permit_issued_at, permit_expires_at, " +
                     "report_deadline_at, latitude, longitude, location_name, is_archived, deleted_at, created_at, " +
                     "updated_at, version, change_seq, last_op_id"
     }

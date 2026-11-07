@@ -1,7 +1,7 @@
 CREATE TABLE notes
 (
     id             UUID PRIMARY KEY,
-    project_id     uuid           not null references projects (id) ON DELETE CASCADE,
+    site_id        uuid           not null references sites (id) ON DELETE CASCADE,
     user_id        uuid           not null references users (id) ON DELETE CASCADE,
     title          TEXT   not null,
     content        text           null,
@@ -18,8 +18,8 @@ CREATE TABLE notes
 
 );
 
-CREATE INDEX idx_notes_project_id
-    ON notes (project_id);
+CREATE INDEX idx_notes_site_id
+    ON notes (site_id);
 
 CREATE INDEX idx_notes_user_id
     ON notes (user_id);

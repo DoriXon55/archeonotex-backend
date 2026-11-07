@@ -85,7 +85,7 @@ class SyncServiceImpl(
     private fun handle(userId: UUID, deviceId: UUID, op: PushOperation, counter: ChangeCounter): PushResult {
         val handler = handlers[op.entityType] ?: return rejected(op, "UNKNOWN_ENTITY")
 
-        findStoredResult(userId, op)?.let { return it }
+        findStoredResult(userId, op, handler)?.let { return it }
 
         val stored = handler.load(op.entityId)
         if (stored != null && stored.ownerId != userId) return rejected(op, "NOT_OWNER")
@@ -209,7 +209,7 @@ class SyncServiceImpl(
 }
 
 
-private fun checkVersion(base: Long, current: Long, writtenBySameDevice: Boolean): VersionCheck = when {
+internal fun checkVersion(base: Long, current: Long, writtenBySameDevice: Boolean): VersionCheck = when {
     base == current -> VersionCheck.OK
     writtenBySameDevice && base == current - 1 -> VersionCheck.OK
     base > current -> VersionCheck.BAD_BASE

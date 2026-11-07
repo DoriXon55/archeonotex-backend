@@ -1,17 +1,6 @@
-package com.archeonotex.reminders
+package com.archeonotex.sync.handlers
 
 import com.archeonotex.sync.dto.SyncRecord
-import com.archeonotex.sync.handlers.ChangedRecord
-import com.archeonotex.sync.handlers.PayloadReader
-import com.archeonotex.sync.handlers.StoredRecord
-import com.archeonotex.sync.handlers.SyncEntityHandler
-import com.archeonotex.sync.handlers.WriteMeta
-import com.archeonotex.sync.handlers.instant
-import com.archeonotex.sync.handlers.instantOrNull
-import com.archeonotex.sync.handlers.longOrNull
-import com.archeonotex.sync.handlers.toDb
-import com.archeonotex.sync.handlers.toDbOrNull
-import com.archeonotex.sync.handlers.uuid
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import java.sql.ResultSet
