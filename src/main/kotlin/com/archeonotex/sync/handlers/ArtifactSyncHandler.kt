@@ -11,17 +11,14 @@ import java.util.UUID
  * Sync handler for the "artifacts" table (entityType "artifact").
  *
  * Payload keys are the same as in the mobile app (ArtifactSyncAdapter in EntitySyncAdapters.kt):
- * projectId, artifactNumber, name, material, dimensions, weight, conditionState, context, depth,
- * latitude, longitude, recordedAt, deletedAt, createdAt, updatedAt.
  */
 @Component
 class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
 
     override val entityType = "artifact"
 
-    /** A record after validation, with proper Kotlin types. Used by validate() and by the writes. */
     private data class Values(
-        val projectId: UUID,
+        val siteId: UUID,
         val artifactNumber: String,
         val name: String,
         val material: String?,
@@ -38,12 +35,10 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         val updatedAt: Instant,
     )
 
-    /**
-     * Reads and checks every field. Returns the values, or null and the reason.
-     */
+
     private fun read(record: Map<String, Any?>): Pair<Values?, String?> {
         val r = PayloadReader(record)
-        val projectId = r.uuid("projectId", required = true)
+        val siteId = r.uuid("siteId", required = true)
         val artifactNumber = r.text("artifactNumber", required = true, maxLength = 50)
         val name = r.text("name", required = true, maxLength = 255)
         val material = r.text("material", maxLength = 100)
@@ -61,7 +56,7 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
 
         r.firstError?.let { return null to it }
         return Values(
-            projectId = projectId!!, artifactNumber = artifactNumber!!, name = name!!,
+            siteId = siteId!!, artifactNumber = artifactNumber!!, name = name!!,
             material = material, dimensions = dimensions, weight = weight, conditionState = conditionState,
             context = context, depth = depth, latitude = latitude, longitude = longitude,
             recordedAt = recordedAt!!, deletedAt = deletedAt, createdAt = createdAt!!, updatedAt = updatedAt!!,
@@ -74,9 +69,9 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         values!!
 
         val parentDeleted: Boolean = jdbc.sql(
-            "SELECT deleted_at IS NOT NULL AS deleted FROM projects WHERE id = :projectId AND user_id = :userId",
+            "SELECT deleted_at IS NOT NULL AS deleted FROM sites WHERE id = :siteId AND user_id = :userId",
         )
-            .param("projectId", values.projectId)
+            .param("siteId", values.siteId)
             .param("userId", userId)
             .query { rs, _ -> rs.getBoolean("deleted") }
             .optional()
@@ -93,11 +88,11 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         jdbc.sql(
             """
             INSERT INTO artifacts (
-                id, user_id, project_id, artifact_number, name, material, dimensions, weight, condition_state,
+                id, user_id, site_id, artifact_number, name, material, dimensions, weight, condition_state,
                 context, depth, latitude, longitude, recorded_at, deleted_at, created_at, updated_at,
                 version, change_seq, last_op_id
             ) VALUES (
-                :id, :userId, :projectId, :artifactNumber, :name, :material, :dimensions, :weight, :conditionState,
+                :id, :userId, :siteId, :artifactNumber, :name, :material, :dimensions, :weight, :conditionState,
                 :context, :depth, :latitude, :longitude, :recordedAt, :deletedAt, :createdAt, :updatedAt,
                 :version, :changeSeq, :opId
             )
@@ -117,7 +112,7 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         val rows = jdbc.sql(
             """
             UPDATE artifacts SET
-                project_id = :projectId, artifact_number = :artifactNumber, name = :name, material = :material,
+                site_id = :siteId, artifact_number = :artifactNumber, name = :name, material = :material,
                 dimensions = :dimensions, weight = :weight, condition_state = :conditionState, context = :context,
                 depth = :depth, latitude = :latitude, longitude = :longitude, recorded_at = :recordedAt,
                 deleted_at = :deletedAt, created_at = :createdAt, updated_at = :updatedAt,
@@ -163,9 +158,8 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
             .query { rs, _ -> ChangedRecord(changeSeq = rs.getLong("change_seq"), record = toSyncRecord(rs)) }
             .list()
 
-    /** Values -> SQL parameters (names as in the SQL above). Dates as OffsetDateTime, decimals as BigDecimal. */
     private fun toParams(v: Values): Map<String, Any?> = mapOf(
-        "projectId" to v.projectId,
+        "siteId" to v.siteId,
         "artifactNumber" to v.artifactNumber,
         "name" to v.name,
         "material" to v.material,
@@ -182,7 +176,6 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
         "updatedAt" to v.updatedAt.toDb(),
     )
 
-    /** SQL row  envelope with the same payload keys the app sends. Dates go out as ISO strings. */
     private fun toSyncRecord(rs: ResultSet): SyncRecord {
         val deletedAt = rs.instantOrNull("deleted_at")
         return SyncRecord(
@@ -191,7 +184,7 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
             version = rs.getLong("version"),
             deleted = deletedAt != null,
             payload = mapOf(
-                "projectId" to rs.uuid("project_id").toString(),
+                "siteId" to rs.uuid("site_id").toString(),
                 "artifactNumber" to rs.getString("artifact_number"),
                 "name" to rs.getString("name"),
                 "material" to rs.getString("material"),
@@ -212,7 +205,7 @@ class ArtifactSyncHandler(private val jdbc: JdbcClient) : SyncEntityHandler {
 
     private companion object {
         const val COLUMNS =
-            "id, user_id, project_id, artifact_number, name, material, dimensions, weight, condition_state, " +
+            "id, user_id, site_id, artifact_number, name, material, dimensions, weight, condition_state, " +
                     "context, depth, latitude, longitude, recorded_at, deleted_at, created_at, updated_at, " +
                     "version, change_seq, last_op_id"
     }

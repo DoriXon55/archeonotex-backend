@@ -2,6 +2,7 @@ package com.archeonotex.sync
 
 import com.archeonotex.IntegrationTest
 import com.archeonotex.NOW
+import com.archeonotex.common.config.SyncProtocol
 import org.junit.jupiter.api.Test
 import java.util.UUID
 import java.util.concurrent.Callable
@@ -69,7 +70,6 @@ class SyncPushIntegrationTest : IntegrationTest() {
         assertEquals("APPLIED", edit.status)
         assertEquals(2L, edit.version)
 
-        // Tablet nie wiedział o wersji 2 i też edytuje od wersji 1.
         val stale = push(token, deviceB, op("project", projectId, "UPDATE", 1, projectPayload("Wersja z tabletu"))).single()
         assertEquals("CONFLICT", stale.status)
         val server = assertNotNull(stale.serverRecord, "CONFLICT musi nieść wersję serwera")
@@ -102,6 +102,7 @@ class SyncPushIntegrationTest : IntegrationTest() {
         val token = tokenFor(user)
         val projectId = UUID.randomUUID()
         push(token, deviceA, op("project", projectId, "CREATE", 0, projectPayload("Pierwsza wersja")))
+
 
         val next = push(token, deviceA, op("project", projectId, "CREATE", 0, projectPayload("Poprawiona wersja"))).single()
 
@@ -184,6 +185,22 @@ class SyncPushIntegrationTest : IntegrationTest() {
         } finally {
             pool.shutdownNow()
         }
+    }
+
+    @Test
+    fun `S10 a push with more operations than the limit is refused with 413 and nothing is saved`() {
+        val user = createUser()
+        val token = tokenFor(user)
+        val tooMany = (1..SyncProtocol.MAX_PUSH_OPERATIONS + 1).map {
+            op("project", UUID.randomUUID(), "CREATE", 0, projectPayload(name = "Projekt $it"))
+        }
+
+        val response = pushRaw(token, deviceA, tooMany)
+
+        assertEquals(413, response.status)
+        assertTrue(response.getContentAsString(Charsets.UTF_8).contains("TOO_MANY_OPERATIONS"))
+        assertEquals(0L, count("projects", user))
+        assertEquals(0L, count("sync_ops", user))
     }
 
     private fun count(table: String, user: UUID): Long =

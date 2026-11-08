@@ -47,7 +47,6 @@ class SecurityIntegrationTest : IntegrationTest() {
 
     @Test
     fun `B2 login with an invalid Google ID token is rejected with 401`() {
-        // Napis, który nie jest JWT, odpada przed jakimkolwiek połączeniem z Google.
         val response = postJson("/auth/google", token = null, body = mapOf("idToken" to "nieprawidlowy-token"))
 
         assertEquals(401, response.status)
@@ -62,10 +61,10 @@ class SecurityIntegrationTest : IntegrationTest() {
         val first = postJson("/auth/refresh", token = null, body = mapOf("refreshToken" to raw))
         assertEquals(200, first.status)
         val issued = json.readValue(first.getContentAsString(Charsets.UTF_8), TokensJson::class.java)
-        assertNotEquals(raw, issued.refreshToken) // rotacja: przy każdym odświeżeniu nowy token
+        assertNotEquals(raw, issued.refreshToken)
 
         val reused = postJson("/auth/refresh", token = null, body = mapOf("refreshToken" to raw))
-        assertEquals(401, reused.status) // stary token jest już zużyty
+        assertEquals(401, reused.status)
 
         val other = refreshTokens.create(user)
         val logout = postJson("/auth/logout", token = null, body = mapOf("refreshToken" to other))

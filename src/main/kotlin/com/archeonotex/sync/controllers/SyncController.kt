@@ -1,6 +1,7 @@
 package com.archeonotex.sync.controllers
 
 import com.archeonotex.auth.config.AuthUser
+import com.archeonotex.common.config.requireOperationLimit
 import com.archeonotex.common.config.requireSupportedProtocol
 import com.archeonotex.sync.dto.PullRequest
 import com.archeonotex.sync.dto.PullResponse
@@ -26,6 +27,7 @@ class SyncController(
         @AuthenticationPrincipal user: AuthUser,
     ) : PushResponse{
         requireSupportedProtocol(request.protocol)
+        requireOperationLimit(request.operations.size)
         return syncService.push(request, user.id)
     }
 
@@ -40,4 +42,3 @@ class SyncController(
 
 
 }
-
