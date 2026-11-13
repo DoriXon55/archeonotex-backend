@@ -1,0 +1,63 @@
+# docker-compose.prod.yaml - wersja na serwer w internecie.
+# Uruchomienie:  docker compose -f docker-compose.prod.yaml up -d --build
+#
+# Różnice względem docker-compose.yaml (lokalnego):
+#  - app i db nie publikują żadnych portów; z internetu widać tylko Caddy (80 i 443),
+#  - Caddy pobiera certyfikat HTTPS i przekazuje ruch do app:8080 w sieci backend,
+#  - logi aplikacji na poziomie INFO (w application.yaml jest DEBUG).
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  app:
+    build: .
+    container_name: archeonotex-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME}
+      LOGGING_LEVEL_COM_ARCHEONOTEX: INFO
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

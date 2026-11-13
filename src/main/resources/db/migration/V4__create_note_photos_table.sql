@@ -1,16 +1,23 @@
 CREATE TABLE note_photos
 (
-    id          uuid primary key      default uuid_generate_v4(),
-    note_id     uuid         not null references notes (id) ON DELETE CASCADE,
-    storage_key varchar(500) not null, -- file key from for example Cloudflare R2
-    file_name   varchar(255) not null, -- original file name
-    file_size   bigint       not null, -- size in B
-    mime_type   varchar(100) not null,
-    sort_order  integer      not null default 0,
-    created_at  timestamp    not null default NOW()
-);
+    id            uuid primary key,
+    user_id         uuid    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    note_id       uuid         not null references notes (id) ON DELETE CASCADE,
+    drive_file_id TEXT NOT NULL,
+    file_name     TEXT not null, -- original file name
+    file_size     bigint       not null, -- size in B
+    mime_type     TEXT not null,
+    sort_order    integer      not null default 0,
+    version     BIGINT      NOT NULL,
+    change_seq  BIGINT      NOT NULL,
+    last_op_id  UUID        NOT NULL,
+    deleted_at  TIMESTAMPTZ NULL,
+    created_at    TIMESTAMPTZ  not null default NOW(),
+    updated_at  timestamptz not null default now()
 
+);
 
 CREATE INDEX idx_note_photos_note_id
     ON note_photos (note_id);
 
+CREATE UNIQUE INDEX uq_note_photos_user_change_seq ON note_photos (user_id, change_seq);

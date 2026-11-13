@@ -1,85 +1,73 @@
 # docker-compose.yaml
+
 services:
-  prometheus:
-    image: prom/prometheus
-    volumes:
-      - "./prometheus.yml:/etc/prometheus/prometheus.yml"
-    ports:
-      - "9090:9090"
-    networks:
-      - monitoring
-
-  grafana:
-    image: grafana/grafana
-    container_name: grafana
-    ports:
-      - 3000:3000
-    restart: unless-stopped
-    environment:
-      - GF_DASHBOARDS_MIN_REFRESH_INTERVAL=1s
-    volumes:
-      - grafana-data:/var/lib/grafana
-      - grafana-conf:/etc/grafana
-    networks:
-      - monitoring
-
   db:
-    image: 'postgres:latest'
+    image: postgres:18
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - monitoring
+      - backend
 
   app:
-    build: . # kropka wskazuje na budowanie obrazu z pliku Dockerfile w tym samym katalogu
-    container_name: project-app
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    container_name: archeonotex-app
+    restart: unless-stopped
     ports:
-      - "8080:8080" # mapowanie portu aplikacji webowej
+      - "8080:8080"
     env_file: .env
     environment:
-      # nadpisywanie wybranych parametrów application.properties:
-      # zamiast 'localhost' używamy 'db'
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
-      R2_ENDPOINT: http://minio:9000
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME}
     depends_on:
       db:
-        condition: service_healthy # aplikacja poczeka ze startem, aż baza będzie gotowa
+        condition: service_healthy
     networks:
-      - monitoring
+      - backend
 
-  minio:
-    image: minio/minio
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${R2_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${R2_SECRET_KEY}
-    ports:
-      - "9000:9000"  # API
-      - "9001:9001"  # Admin panel
+  prometheus:
+    image: prom/prometheus
+    profiles: ["monitoring"]
+    restart: unless-stopped
     volumes:
-      - minio_data:/data
+      - "./prometheus.yaml.yml:/etc/prometheus.yaml/prometheus.yaml.yml"
+    ports:
+      - "127.0.0.1:9090:9090"
     networks:
-      - monitoring
+      - backend
 
+  grafana:
+    image: grafana/grafana
+    profiles: ["monitoring"]
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      - GF_DASHBOARDS_MIN_REFRESH_INTERVAL=1s
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - grafana-conf:/etc/grafana
+    networks:
+      - backend
 
 networks:
-  monitoring:
+  backend:
     driver: bridge
-
 
 volumes:
   postgres_data:
-  minio_data:
   grafana-data:
   grafana-conf:

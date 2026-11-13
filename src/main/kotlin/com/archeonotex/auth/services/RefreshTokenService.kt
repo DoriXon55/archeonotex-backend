@@ -2,95 +2,73 @@ package com.archeonotex.auth.services
 
 import com.archeonotex.auth.models.RefreshToken
 import com.archeonotex.auth.repositories.RefreshTokenRepository
-import com.archeonotex.user.models.User
-import graphql.GraphQLException
-import org.springframework.beans.factory.annotation.Value
+import com.archeonotex.common.config.AppProperties
+import com.archeonotex.common.errors.InvalidCredentialsException
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.security.MessageDigest
-import java.time.LocalDateTime
+import java.security.SecureRandom
+import java.time.Duration
+import java.time.Instant
+import java.util.Base64
 import java.util.UUID
 
-
-
 /**
- * Service responsible for managing refresh tokens.
- * Refresh tokens are stored as SHA-256 hashes for security —
- * only the raw token is returned to the client.
- *
- * @property refreshTokenRepository for persisting tokens
+ * Long-lived refresh tokens. Only a SHA-256 hash is stored; the raw token exists only on the phone.
+ * Each token can be used once (rotation): refreshing consumes it and issues a new one.
  */
 @Service
 class RefreshTokenService(
-    private val refreshTokenRepository: RefreshTokenRepository,
-    @Value("\${jwt.refresh-expiration-days:30}")
-    private var refreshExpirationDays: Long = 30
-)
-{
+    private val repository: RefreshTokenRepository,
+    properties: AppProperties,
+) {
+    private val ttl: Duration = properties.jwt.refreshTokenTtl
+    private val random = SecureRandom()
 
-
-
-    /**
-     * Creates and persists a new refresh token for the given user.
-     * Only the SHA-256 hash is stored in the database.
-     *
-     * @param user the user to generate the token for
-     * @return raw (unhashed) refresh token to be sent to the client
-     */
-    fun createRefreshToken(user: User): String
-    {
-        val rawToken = UUID.randomUUID().toString() + UUID.randomUUID().toString()
-        val tokenHash = hashToken(rawToken)
-        refreshTokenRepository.save(
-            RefreshToken(
-                user = user,
-                tokenHash = tokenHash,
-                expiresAt = LocalDateTime.now().plusDays(refreshExpirationDays)
-            )
+    /** @return raw token to send to the client */
+    @Transactional
+    fun create(userId: UUID): String {
+        val rawToken = newRawToken()
+        repository.save(
+            RefreshToken(userId = userId, tokenHash = hash(rawToken), expiresAt = Instant.now().plus(ttl)),
         )
         return rawToken
     }
 
     /**
-     * Validates and rotates a refresh token.
-     * The old token is revoked and a new one is issued (one-time use).
+     * Uses up a refresh token and returns its owner.
      *
-     * @param rawToken the raw refresh token sent by the client
-     * @return pair of the token's owner [User] and new raw refresh token
-     * @throws GraphQLException if token is invalid or expired
+     * Revoking is a single conditional UPDATE ("... WHERE revoked_at IS NULL"): if two requests try to use
+     * the same token at the same time, exactly one gets the row (result 1) and the other gets 0 and is rejected.
      */
-    fun rotateRefreshToken(rawToken: String): Pair<User, String>
-    {
-        val tokenHash = hashToken(rawToken)
-        val refreshToken = refreshTokenRepository.findByTokenHash(tokenHash) ?: throw GraphQLException("Invalid refresh token")
-
-        if (!refreshToken.isValid()) throw GraphQLException("Token expired")
-
-        refreshToken.revokedAt = LocalDateTime.now()
-        refreshTokenRepository.save(refreshToken)
-
-        val newRawToken = createRefreshToken(refreshToken.user)
-        return Pair(refreshToken.user, newRawToken)
-
-
+    @Transactional
+    fun consume(rawToken: String): UUID {
+        val now = Instant.now()
+        val token = repository.findByTokenHash(hash(rawToken))
+            ?: throw InvalidCredentialsException("Unknown refresh token")
+        if (!token.expiresAt.isAfter(now)) throw InvalidCredentialsException("Refresh token expired")
+        if (repository.revokeIfActive(requireNotNull(token.id), now) != 1) {
+            throw InvalidCredentialsException("Refresh token already used")
+        }
+        return token.userId
     }
 
-    /**
-     * Revokes all active refresh tokens for the given user.
-     * Used during logout or password change.
-     *
-     * @param user the user whose tokens should be revoked
-     */
-    fun revokeAllUserTokens(user: User)
-    {
-        refreshTokenRepository.revokeAllByUserId(user.id!!)
-    }
-    private fun hashToken(rawToken: String): String
-    {
-        val digest = MessageDigest.getInstance("SHA-256")
-        return digest.digest(rawToken.toByteArray()).joinToString("") { "%02x".format(it) }
+    /** Logout of one device. Unknown or already revoked tokens are ignored (logout should not fail). */
+    @Transactional
+    fun revoke(rawToken: String) {
+        val token = repository.findByTokenHash(hash(rawToken)) ?: return
+        repository.revokeIfActive(requireNotNull(token.id), Instant.now())
     }
 
+    /** 32 random bytes (256 bits) from a cryptographic generator, URL-safe Base64. */
+    private fun newRawToken(): String {
+        val bytes = ByteArray(32)
+        random.nextBytes(bytes)
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    }
 
-
-
+    private fun hash(rawToken: String): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(rawToken.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
 }

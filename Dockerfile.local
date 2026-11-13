@@ -1,0 +1,12 @@
+
+FROM eclipse-temurin:21-jre
+
+LABEL authors="Dorian"
+WORKDIR /app
+
+RUN useradd --system --no-create-home archeonotex
+COPY build/libs/archeonotex-0.0.1-SNAPSHOT.jar app.jar
+USER archeonotex
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]

@@ -30,21 +30,16 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.flywaydb:flyway-database-postgresql'
-    implementation 'org.springframework.boot:spring-boot-starter-graphql'
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
     implementation 'tools.jackson.module:jackson-module-kotlin'
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
-    implementation 'com.github.ben-manes.caffeine:caffeine:2.9.1'
-    implementation 'org.springframework.boot:spring-boot-starter-cache'
     implementation 'com.google.api-client:google-api-client:2.9.0'
-
-
+    implementation 'org.apache.poi:poi-ooxml:5.4.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
 
     implementation 'org.jetbrains.kotlin:kotlin-stdlib'
 
-    testImplementation 'org.springframework.boot:spring-boot-starter-graphql-test'
     kapt 'org.springframework.boot:spring-boot-configuration-processor'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
@@ -58,6 +53,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
     testImplementation 'io.mockk:mockk:1.14.9'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
