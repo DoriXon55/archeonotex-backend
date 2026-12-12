@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk AS builder
+FROM eclipse-temurin:24-jdk AS builder
 WORKDIR /app
 
 COPY gradlew .
@@ -14,7 +14,7 @@ COPY src src
 RUN ./gradlew bootJar -x test --no-daemon
 
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 
 LABEL authors="Dorian"
 WORKDIR /app

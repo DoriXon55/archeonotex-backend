@@ -1,5 +1,5 @@
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 
 LABEL authors="Dorian"
 WORKDIR /app
