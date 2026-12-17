@@ -10,7 +10,7 @@ spring:
     active: ${SPRING_PROFILES_ACTIVE:local}
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://archeonotex-db-dz-2978.postgres.database.azure.com:5432/archeonotex?sslmode=require}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/archeonotex}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     hikari:

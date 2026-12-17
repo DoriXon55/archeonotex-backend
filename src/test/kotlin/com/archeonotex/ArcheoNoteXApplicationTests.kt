@@ -1,10 +1,8 @@
 package com.archeonotex
 
 import org.junit.jupiter.api.Test
-import org.springframework.boot.test.context.SpringBootTest
 
-@SpringBootTest
-class ArcheoNoteXApplicationTests {
+class ArcheoNoteXApplicationTests : IntegrationTest() {
 
     @Test
     fun contextLoads() {
